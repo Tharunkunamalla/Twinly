@@ -86,7 +86,7 @@ export function dailyHandler(db, library) {
       rank,
       you: id === token,
     });
-    res.json({
+    return res.json({
       day,
       scene,
       q,
