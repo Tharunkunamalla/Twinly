@@ -345,19 +345,12 @@
 .landing section {
   scroll-margin-top: var(--bar);
 }
-.landing :is(#games, #how, #faq) {
+.landing #games {
   width: 92%;
   max-width: 1750px;
   padding: 88px 0;
 }
-.landing :is(#games, #how, #faq) > label {
-  display: inline-block;
-  border-radius: 30px;
-  padding: 9px 16px;
-  background: var(--text);
-  color: var(--base);
-  transform: rotate(-3deg);
-}
+
 .landing h2 {
   font: 400 clamp(36px, 4.1vw, 68px)/0.98 var(--block);
   letter-spacing: -0.078em;
@@ -545,39 +538,176 @@
         bottom/100% 51% no-repeat;
   }
 }
-.landing .black {
-  background: #101010;
-  color: white;
+.landing #how,
+.landing #faq {
+  width: min(92%, 1120px);
+  scroll-margin-top: calc(var(--bar) + 20px);
 }
-.landing .black #how > label {
-  background: #ff772e;
-  color: #111;
+.landing #how h2,
+.landing #faq h2 {
+  font: 850 clamp(38px, 4.4vw, 62px)/0.98 var(--display);
+  letter-spacing: -0.06em;
+  text-transform: none;
+  margin: 0;
 }
-#how .tiles {
-  gap: 0;
-  border-block: 1px solid #ffffff45;
+.guideHead h2 span,
+.faqIntro h2 span {
+  color: #ff8037;
 }
-#how .tiles > div {
-  padding: 34px 3vw 42px 0;
+.landing #how {
+  background:
+    radial-gradient(circle at 15% 80%, #804dff, transparent 42%), #5630c9;
+  color: #fff;
+  border-radius: 34px;
+  padding: clamp(25px, 4vw, 50px);
+  margin-top: 22px;
 }
-#how .tiles > div + div {
-  border-left: 1px solid #ffffff45;
-  padding-left: 3vw;
+.guideHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
-.stepNum {
-  font: 400 48px/1 var(--block);
-  color: transparent;
-  -webkit-text-stroke: 1px white;
-  letter-spacing: -0.08em;
+.guideHead button {
+  background: white;
+  color: #28164b;
+  padding: 13px 21px;
+  border-radius: 30px;
+  font-size: 15px;
+}
+.guideHead button:hover {
+  background: #ffad78;
+}
+#how ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4%;
+  counter-reset: step;
+  margin-top: 30px;
+}
+#how li {
+  counter-increment: step;
+  position: relative;
+}
+#how li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 82%;
+  width: 49%;
+  top: 58px;
+  height: 24px;
+  border-top: 3px dashed #ffffff80;
+  border-radius: 50%;
+}
+#how li:nth-child(2)::after {
+  rotate: 180deg;
+  top: 38px;
 }
 #how h3 {
-  color: white;
-  text-transform: uppercase;
-  font-family: var(--block);
-  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(19px, 2vw, 25px);
+  margin: 18px 0 10px;
+}
+#how h3:before {
+  content: counter(step);
+  font: 800 15px var(--display);
+  display: grid;
+  place-items: center;
+  background: #ff9e5a;
+  color: #31175a;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
 }
 #how p {
-  color: #ccc;
+  color: #f2edff;
+  font-size: 16px;
+  line-height: 1.45;
+  max-width: 34ch;
+}
+.miniScene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 118px;
+  position: relative;
+}
+.miniScene .miniDuo {
+  width: 178px;
+  filter: drop-shadow(0 6px 5px #2504644d);
+}
+.miniScene .buddy1 {
+  top: 9%;
+  left: 48%;
+}
+.picks i {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 63px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 #321597;
+  transform: rotate(-10deg);
+  color: #8541ee;
+}
+.picks i svg {
+  fill: currentColor;
+}
+.picks i:nth-child(2) {
+  transform: translateY(-8px);
+  background: #ffcc50;
+  color: #40216b;
+  z-index: 1;
+}
+.picks i:nth-child(3) {
+  transform: rotate(10deg);
+  color: #ff762b;
+}
+.picks > svg {
+  position: absolute;
+  top: 58%;
+  width: 34px;
+  height: 34px;
+  fill: #ff6b18;
+  left: calc(50% - 3px);
+  z-index: 2;
+}
+.picks > svg:last-child {
+  left: calc(50% - 38px);
+  scale: -1 1;
+  fill: #7134ef;
+}
+.scoreSample div {
+  background: #fff;
+  color: #5723c8;
+  box-shadow: 0 5px 0 #ff8c43;
+  padding: 10px 24px;
+  text-align: center;
+  rotate: -7deg;
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 18px;
+}
+.scoreSample b {
+  display: block;
+  font: 850 47px/1 var(--display);
+  letter-spacing: -0.06em;
+}
+.scoreSample svg {
+  position: absolute;
+  left: calc(50% + 65px);
+  top: 4%;
+  color: #ffcc50;
+  fill: currentColor;
+  width: 30px;
+  height: 30px;
+}
+.scoreSample svg:last-child {
+  left: calc(50% - 96px);
+  top: 58%;
+  width: 21px;
 }
 .landing #daily {
   display: grid;
@@ -739,10 +869,164 @@
     font-size: 14px;
   }
 }
-.landing #faq summary {
-  font-size: clamp(17px, 1.45vw, 23px);
-  letter-spacing: -0.04em;
+.landing #faq {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  gap: 5%;
+  padding: clamp(55px, 7vw, 105px) 0;
 }
+.bubbles {
+  display: flex;
+  align-items: center;
+  height: 100px;
+  margin-bottom: 18px;
+}
+.bubbles span {
+  display: grid;
+  place-items: center;
+  width: 95px;
+  height: 75px;
+  font: 850 56px/1 var(--display);
+  color: white;
+  background: #7137f5;
+  rotate: -10deg;
+  border-radius: 50% 50% 50% 8%;
+}
+.bubbles span + span {
+  margin: 21px 0 0 -9px;
+  width: 70px;
+  height: 58px;
+  background: #ff823b;
+  color: #21122e;
+  rotate: 12deg;
+  border-radius: 50% 50% 8% 50%;
+  font-size: 42px;
+}
+#faq details {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  margin-bottom: 10px;
+  border-radius: 17px;
+  overflow: hidden;
+}
+#faq details[open] {
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  border-color: transparent;
+}
+.landing #faq summary {
+  padding: 15px 20px;
+  font-size: clamp(16px, 1.4vw, 19px);
+  letter-spacing: -0.03em;
+  gap: 10px;
+}
+#faq summary svg {
+  width: 30px;
+  height: 30px;
+  padding: 5px;
+  border-radius: 50%;
+  background: var(--base);
+  flex-shrink: 0;
+  transition: rotate 0.2s;
+}
+#faq details[open] svg {
+  background: var(--accent);
+  color: var(--base);
+}
+#faq p {
+  font-size: 16px;
+  color: var(--muted);
+  padding: 0 50px 20px 20px;
+}
+@media (max-width: 767px) {
+  .landing #how {
+    padding: 25px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    border-radius: 24px;
+  }
+  .guideHead {
+    display: contents;
+  }
+  .guideHead button {
+    order: 2;
+    align-self: center;
+  }
+  #how ol {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin: 0;
+  }
+  #how li {
+    padding-left: 27%;
+    min-height: 80px;
+  }
+  #how li:not(:last-child)::after {
+    display: none;
+  }
+  #how h3 {
+    margin: 0 0 6px;
+    gap: 6px;
+    font-size: 18px;
+  }
+  #how h3:before {
+    width: 21px;
+    height: 21px;
+    font-size: 13px;
+  }
+  #how p,
+  #faq p {
+    font-size: 14px;
+  }
+  .miniScene {
+    position: absolute;
+    left: 12%;
+    top: 50%;
+    width: 190px;
+    translate: -50% -50%;
+    scale: 0.39;
+  }
+  .landing #faq {
+    display: block;
+  }
+  .faqIntro {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .bubbles {
+    order: 1;
+    scale: 0.65;
+    transform-origin: right;
+    margin: 0;
+    width: 100px;
+    justify-content: end;
+    height: auto;
+  }
+  .bubbles span {
+    flex-shrink: 0;
+  }
+  .landing #faq summary {
+    padding: 12px;
+  }
+  #faq p {
+    padding: 0 14px 14px;
+  }
+}
+@media (max-width: 380px) {
+  .miniScene {
+    scale: 0.31;
+  }
+  .landing #faq h2,
+  .landing #how h2 {
+    font-size: 32px;
+  }
+  .bubbles {
+    scale: 0.48;
+  }
+}
+
 .landing footer {
   padding-inline: 4%;
   max-width: none;
@@ -759,10 +1043,6 @@
   }
   .landing .logo img {
     width: 40px;
-  }
-  #how .tiles > div + div {
-    border-left: 0;
-    padding-left: 0;
   }
 }
 @media (max-width: 900px) {
@@ -798,7 +1078,7 @@
   .landing header .flex {
     gap: 8px;
   }
-  .landing :is(#games, #how, #faq) {
+  .landing #games {
     padding: 58px 0;
   }
   .landing h2 {
