@@ -7,9 +7,10 @@ import {
   MapPin,
   Palette,
   Timer,
-  Brain,
   Pencil,
-  Hash,
+  Route,
+  Sofa,
+  Pizza,
   Plus,
   Users,
   Menu,
@@ -19,14 +20,15 @@ import {
 import Orbit from "./Orbit";
 import Daily from "./Daily";
 import { modes } from "./game";
-export const icons = [MapPin, Palette, Timer, Brain, Pencil, Hash];
+export const icons = [MapPin, Palette, Timer, Route, Pencil, Sofa, Pizza];
 const descriptions = [
-  "Tap the same scene. How close are your picks?",
-  "Pick a colour for a feeling and compare shades.",
-  "Count in your head and stop the hidden clock.",
-  "Type the first word that comes to mind.",
-  "Sketch the same prompt and overlay your lines.",
-  "Choose a number. Every digit of distance counts.",
+  "Hide a bedroom key or choose a cinema seat from different angles. Closer pins score higher.",
+  "Pick a colour or a superpower from the same options. Only identical picks match.",
+  "Stop a hidden clock after ten seconds. Compare your timing down to a hundredth of a second.",
+  "Trace a path around rocks or choose a maze exit. See where your routes split.",
+  "Sketch a circle, a triangle or a missing butterfly wing. Overlay both drawings to compare size and shape.",
+  "Plant three trees or furnish a room. Compare where each object ended up.",
+  "Halve a pizza, fill a glass or find the centre by eye. Compare cuts, levels and distances.",
 ];
 const faq = [
   [
@@ -43,7 +45,7 @@ const faq = [
   ],
   [
     "What does our score mean?",
-    "Your Mind Sync is the average match across all rounds. It’s a game for fun, not a psychological test.",
+    "Each reveal explains the comparison. Mind Sync averages all rounds equally. Two people can agree even if both miss the target. It’s a game for fun, not a psychological test.",
   ],
 ];
 export function Logo() {
@@ -117,7 +119,7 @@ export default function Home({ open }) {
             </em>
           </h1>
           <p>
-            Two people. Six mini-games. No talking.
+            Two people. Seven mini-games. No talking.
             <br />
             Find out how alike you really think.
           </p>
@@ -137,7 +139,7 @@ export default function Home({ open }) {
       <div className="strip">
         <div>
           {[...modes, ...modes, ...modes].map((s, i) => {
-            const Icon = icons[i % 6];
+            const Icon = icons[i % modes.length];
             return (
               <span key={i}>
                 <Icon />
@@ -150,12 +152,17 @@ export default function Home({ open }) {
       </div>
       <section id="games">
         <label>01 / THE GAMES</label>
-        <h2>Six ways to sync.</h2>
+        <h2>Seven ways to sync.</h2>
         <div className="tiles">
           {modes.map((s, i) => {
             const Icon = icons[i];
             return (
-              <article key={s}>
+              <article
+                key={s}
+                style={
+                  i === 6 ? { gridColumn: "1 / -1", background: "#ffe0b9" } : {}
+                }
+              >
                 <Icon size={38} />
                 <h3>{s}</h3>
                 <p>{descriptions[i]}</p>
