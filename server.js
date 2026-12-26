@@ -35,48 +35,125 @@ if (process.argv.includes("--dev")) {
   );
 } else app.use(express.static("dist"));
 const rooms = new Map();
-function send(r) {
-  r.players.forEach((p, i) =>
+const seconds = {
+  choice: 10,
+  shade: 10,
+  spot: 18,
+  seat: 16,
+  center: 10,
+  glass: 12,
+  pizza: 18,
+  maze: 16,
+  path: 30,
+  trees: 22,
+  room: 30,
+  draw: 35,
+  mirror: 40,
+};
+function send(r, only) {
+  r.players.forEach((p, i) => {
+    if (only && p !== only) return;
+    const phase = r.phase === "play" && p.done ? "review" : r.phase;
     p.socket.emit("state", {
       code: r.code,
       me: i,
       names: r.players.map((x) => x.name),
       limit: r.limit,
-      phase: r.phase,
-      round: r.round,
-      challenge: r.challenge,
-      locked: r.players.map((x) => x.answer !== undefined),
-      answers:
-        r.phase === "reveal" ? r.players.map((x) => x.answer) : undefined,
+      phase,
+      round: p.index + 1,
+      challenge: phase === "play" ? r.rounds[p.index].challenge : null,
+      remaining: Math.max(0, p.deadline - Date.now()),
+      duration: p.duration,
       scores: r.scores,
       ready: r.players.map((x) => x.ready),
-    }),
-  );
+      match: r.match,
+      endless: r.endless,
+    });
+  });
 }
-function next(r) {
-  if (!r.pool.length)
-    r.pool = deck(
-      r.players.flatMap((p) => p.recent),
-      library,
-    );
-  r.challenge =
-    r.round === 6
-      ? {
-          m: 0,
-          kind: "seat",
-          advanced: true,
-          q: "Which seat would you choose for movie night?",
-        }
-      : r.pool.shift();
+function begin(r, p) {
+  clearTimeout(p.timer);
+  p.draft = null;
+  if (r.limit && p.index >= r.limit) {
+    p.done = true;
+    p.index = r.limit - 1;
+    return;
+  }
+  if (!r.rounds[p.index]) {
+    if (!r.pool.length)
+      r.pool = deck(
+        r.players.flatMap((x) => x.recent),
+        library,
+      );
+    const challenge =
+      p.index === 6
+        ? {
+            m: 0,
+            kind: "seat",
+            advanced: true,
+            q: "Which seat would you choose for movie night?",
+          }
+        : r.pool.shift();
+    r.rounds.push({ challenge, answers: [undefined, undefined] });
+  }
+  const c = r.rounds[p.index].challenge;
+  if (c.scene != null) p.recent = [c.scene, ...p.recent].slice(0, 25);
+  p.duration = (c.kind === "time" ? c.target + 15 : seconds[c.kind]) * 1000;
+  p.deadline = Date.now() + p.duration;
+  p.timer = setTimeout(() => submit(r, p, p.draft), p.duration);
+}
+function start(r) {
   r.phase = "play";
-  r.round++;
+  r.match++;
+  r.limit = r.original;
+  r.rounds = [];
+  r.scores = [];
+  r.pool = [];
   for (const p of r.players) {
-    if (r.challenge.scene != null)
-      p.recent = [r.challenge.scene, ...p.recent].slice(0, 25);
-    delete p.answer;
+    p.index = 0;
+    p.done = false;
     p.ready = false;
+    begin(r, p);
   }
   send(r);
+}
+function submit(r, p, a) {
+  if (r.phase !== "play" || p.done) return;
+  const entry = r.rounds[p.index];
+  const { challenge, answers } = entry;
+  answers[r.players.indexOf(p)] = a;
+  if (!answers.includes(undefined)) {
+    const result = answers.includes(null)
+      ? { value: null, detail: "Time expired without two valid answers." }
+      : evaluate(challenge, ...answers);
+    const round = p.index + 1;
+    r.scores.push({ m: challenge.m, ...result });
+    for (const x of r.players)
+      x.socket.emit("comparison", { round, challenge, answers, ...result });
+  }
+  if (
+    !r.limit &&
+    r.scores.length >= 3 &&
+    r.scores.slice(-3).every((s) => s.value === null) &&
+    r.rounds
+      .slice(p.index - 2, p.index + 1)
+      .every((v) => v.answers.every((a) => a === null))
+  )
+    r.limit = Math.max(...r.players.map((x) => x.index + 1));
+  p.index++;
+  begin(r, p);
+  if (r.players.every((x) => x.done)) {
+    r.phase = "result";
+    if (r.scores.filter((v) => v.value !== null).length >= 5)
+      setImmediate(() => {
+        try {
+          queue.complete();
+        } catch (e) {
+          console.error(e.message);
+        }
+      });
+  }
+  send(r, answers.includes(undefined) ? p : null);
 }
 io.on("connection", (socket) => {
   let room, player;
@@ -109,6 +186,9 @@ io.on("connection", (socket) => {
         code: id,
         players: [],
         limit: counts[type],
+        original: counts[type],
+        endless: !counts[type],
+        match: 0,
         phase: "lobby",
         round: 0,
         scores: [],
@@ -118,6 +198,8 @@ io.on("connection", (socket) => {
     }
     player = {
       socket,
+      index: 0,
+      deadline: 0,
       name: name.trim(),
       recent: recent.slice(0, 25).filter(Number.isInteger),
       ready: false,
@@ -126,64 +208,41 @@ io.on("connection", (socket) => {
       },
     };
     room.players.push(player);
-    if (room.players.length === 2) next(room);
+    if (room.players.length === 2) start(room);
     else send(room);
   });
-  socket.on("answer", (round, a) => {
-    if (
-      room?.phase !== "play" ||
-      room.round !== round ||
-      player.answer !== undefined ||
-      !valid(room.challenge, a)
-    )
-      return;
-    player.answer = a;
-    if (room.players.every((p) => p.answer !== undefined)) {
-      room.phase = "reveal";
-      const m = room.challenge.m;
-      room.scores.push({
-        m,
-        ...evaluate(room.challenge, ...room.players.map((p) => p.answer)),
-      });
-    }
-    send(room);
+  function active(match, round) {
+    return (
+      room?.phase === "play" &&
+      room.match === match &&
+      !player.done &&
+      player.index + 1 === round &&
+      Date.now() < player.deadline
+    );
+  }
+  socket.on("draft", (match, round, a) => {
+    if (active(match, round))
+      player.draft = valid(room.rounds[player.index].challenge, a) ? a : null;
+  });
+  socket.on("answer", (match, round, a) => {
+    if (active(match, round) && valid(room.rounds[player.index].challenge, a))
+      submit(room, player, a);
   });
   socket.on("ready", (round) => {
-    if (
-      !room ||
-      round !== room.round ||
-      !["reveal", "result"].includes(room.phase) ||
-      player.ready
-    )
-      return;
+    if (room?.phase !== "result" || round !== room.limit) return;
     player.ready = true;
-    if (!room.players.every((p) => p.ready)) return send(room);
-    if (room.phase === "result") {
-      room.round = 0;
-      room.scores = [];
-      room.pool = [];
-    } else if (room.round === room.limit) return finish();
-    next(room);
+    if (room.players.every((x) => x.ready)) start(room);
+    else send(room);
   });
-  function finish() {
-    room.phase = "result";
-    if (room.round >= 5)
-      setImmediate(() => {
-        try {
-          queue.complete();
-        } catch (e) {
-          console.error(e.message);
-        }
-      });
-    room.players.forEach((p) => (p.ready = false));
-    send(room);
-  }
   socket.on("finish", () => {
-    if (room?.phase === "reveal" && !room.limit) finish();
+    if (room?.phase !== "play" || room.limit) return;
+    room.limit = Math.max(...room.players.map((p) => p.index + 1));
+    send(room);
   });
   function leave() {
     if (!room) return;
     rooms.delete(room.code);
+    for (const p of room.players) clearTimeout(p.timer);
     for (const p of room.players)
       if (p !== player) {
         p.detach();
@@ -197,4 +256,5 @@ io.on("connection", (socket) => {
   });
   socket.on("disconnect", leave);
 });
+export { http, io, db };
 http.listen(process.env.PORT || 3000, () => console.log("Twinly ready"));
