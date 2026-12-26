@@ -36,7 +36,7 @@ export default function Result({ r, socket, copy }) {
     line("MIND SYNC", 487, 37);
     line(title, 590, 52);
     rows.forEach(([n, s], i) =>
-      line(n + "   ·   " + s + "%", 685 + i * 57, 34),
+      line(n + "   ·   " + s + "%", 660 + i * 53, 34),
     );
     line("Just for fun", 1060, 24);
     const a = document.createElement("a");
