@@ -53,7 +53,7 @@ test("generation never blocks play, rejects duplicates and limits attempts", asy
   });
   const queue = growth(db, library, {
     enabled: true,
-    monthly: 3,
+
     render: async () => {
       calls++;
       if (calls === 3) throw Error("simulated outage");
@@ -78,6 +78,10 @@ test("generation never blocks play, rejects duplicates and limits attempts", asy
   assert.equal(library[100].length, 4);
   assert.equal(deck([], library).find((v) => !v.m).scene, 100);
   assert.equal((await sharp(queue.image(100)).metadata()).format, "webp");
+  const insert = db.prepare("INSERT INTO jobs(state,started) VALUES('done',?)");
+  const date = new Date().toISOString().slice(0, 10);
+  for (let i = 0; i < 45; i++) insert.run(date.slice(0, 8) + "00");
+  for (let i = 0; i < 17; i++) insert.run(date);
   for (let i = 0; i < 3; i++) {
     games(10);
     await queue.work();
