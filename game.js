@@ -8,8 +8,14 @@ export const modes = [
   "SameLayout",
   "SameEstimate",
 ];
-export const lengths = ["Quick Match", "Classic", "Deep Sync", "Endless"];
-export const counts = [5, 10, 20, 0];
+export const lengths = [
+  "Quick Match",
+  "Classic",
+  "Extended",
+  "Deep Sync",
+  "Endless",
+];
+export const counts = [5, 10, 15, 20, 0];
 export const palette = [
   "#ff4242",
   "#fb922a",
@@ -59,7 +65,7 @@ const shuffle = (a) => {
   }
   return a;
 };
-export function deck(recent = [], library = scenes) {
+export function deck(recent = [], library = scenes, mode = -1) {
   const ids = shuffle(library.map((_, i) => i)).filter(
     (i) => !recent.includes(i) && i !== 3,
   );
@@ -112,6 +118,109 @@ export function deck(recent = [], library = scenes) {
       ] +
       ".",
   });
+  // Public single-game matches draw ten variations of the same mechanic.
+  if (mode === 0) return Array.from({ length: 10 }, spot);
+  if (mode === 1)
+    return shuffle([
+      ...["adventure", "calm", "luck", "mystery", "speed"].map(shade),
+      choice("Which superpower would you pick?", [
+        "Flight",
+        "Invisibility",
+        "Teleportation",
+        "Super strength",
+      ]),
+      choice("Where would you camp?", ["Lake", "Forest", "Beach", "Mountain"]),
+      choice("Which snack would you share?", [
+        "Popcorn",
+        "Chips",
+        "Cookies",
+        "Fruit",
+      ]),
+      choice("Which planet would you visit?", [
+        "Mars",
+        "Venus",
+        "Saturn",
+        "Neptune",
+      ]),
+      choice("Pick a travel companion.", ["Dog", "Cat", "Parrot", "Robot"]),
+    ]);
+  if (mode === 2) return shuffle([3, 4, 5, 6, 7, 8, 9, 10, 12, 15]).map(timer);
+  if (mode === 3)
+    return shuffle([
+      { m: 3, kind: "maze", q: "Which escape route would you take?" },
+      ...Array.from({ length: 9 }, (_, i) => ({
+        m: 3,
+        kind: "path",
+        q: "Draw a path from A to B around the rocks.",
+        rocks: rocks.map(([x, , radius], j) => [
+          x,
+          [110, 200, 290][
+            j === 0
+              ? i % 3
+              : j === 1
+                ? Math.floor(i / 3)
+                : (i + Math.floor(i / 3)) % 3
+          ],
+          radius - 10,
+        ]),
+      })),
+    ]);
+  if (mode === 4)
+    return shuffle(
+      [
+        "triangle",
+        "square",
+        "circle",
+        "spiral",
+        "star",
+        "heart",
+        "diamond",
+        "moon",
+        "flower",
+      ]
+        .map(draw)
+        .concat({
+          m: 4,
+          kind: "mirror",
+          q: "Draw the missing half of the butterfly.",
+        }),
+    );
+  if (mode === 5)
+    return shuffle([
+      ...[
+        "in a row",
+        "for a shady picnic",
+        "along the garden edge",
+        "in a triangle",
+        "as far apart as possible",
+      ].map((goal) => ({
+        m: 5,
+        kind: "trees",
+        q: "Plant three trees " + goal + ".",
+      })),
+      ...[
+        "for reading",
+        "to leave the centre open",
+        "for a cosy corner",
+        "along one wall",
+        "to spread everything out",
+      ].map((goal) => ({
+        m: 5,
+        kind: "room",
+        q: "Arrange the furniture " + goal + ".",
+      })),
+    ]);
+  if (mode === 6)
+    return shuffle([
+      { m: 6, kind: "pizza", q: "Cut the pizza into two equal halves." },
+      { m: 6, kind: "center", q: "Place a dot at the exact centre." },
+      ...[15, 25, 33, 40, 50, 65, 75, 90].map((n) => ({
+        m: 6,
+        kind: "glass",
+        target: n / 100,
+        q: "Fill the glass to " + n + "%.",
+      })),
+    ]);
   const key = {
     m: 0,
     kind: "spot",
@@ -183,13 +292,13 @@ const point = (p) =>
   p.every((n) => Number.isFinite(n) && n >= 0 && n <= 1);
 const dist = ([x, y], [u, v]) => Math.hypot((x - u) * 1.5, y - v);
 const px = ([x, y]) => [600 * x, 400 * y];
-export function clearPath(line) {
+export function clearPath(line, obstacles = rocks) {
   return line.slice(1).every((v, i) => {
     const [x, y] = px(line[i]),
       [u, w] = px(v),
       dx = u - x,
       dy = w - y;
-    return rocks.every(([h, k, r]) => {
+    return obstacles.every(([h, k, r]) => {
       const t = Math.max(
         0,
         Math.min(1, ((h - x) * dx + (k - y) * dy) / (dx * dx + dy * dy || 1)),
@@ -238,7 +347,7 @@ export function valid(c, a) {
         line &&
         dist(a[0], [0.08, 0.5]) < 0.09 &&
         dist(a.at(-1), [0.92, 0.5]) < 0.09 &&
-        clearPath(a)
+        clearPath(a, c.rocks)
       );
     case "pizza":
       return (
