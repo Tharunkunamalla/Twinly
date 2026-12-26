@@ -34,12 +34,12 @@ export default function Orbit() {
     });
     const ball = new T.SphereGeometry(10, 32, 24);
     const items = [
-      [ring, 0.23, 0.155, 0xff8244],
-      [spark, 0.765, 0.15, 0xffc523],
-      [ball, 0.096, 0.17, 0xc2a0ff],
-      [spark, 0.255, 0.81, 0xff80c3],
-      [ring, 0.79, 0.81, 0x9460ff],
-      [ball, 0.92, 0.79, 0xff9964],
+      [ring, 0.12, 0.76, 0xff8244],
+      [spark, 0.72, 0.105, 0xffc523],
+      [ball, 0.055, 0.26, 0xc2a0ff],
+      [spark, 0.46, 0.91, 0xff80c3],
+      [ring, 0.89, 0.29, 0x9460ff],
+      [ball, 0.98, 0.74, 0xff9964],
     ];
     for (const item of items) {
       const mesh = new T.Mesh(
@@ -68,6 +68,7 @@ export default function Orbit() {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.addEventListener("pointermove", move);
     renderer.setAnimationLoop((time) => {
+      if (el.getBoundingClientRect().bottom < 0) return;
       const t = reduced ? 0 : time / 1000;
       items.forEach(([g, u, v, c, m], i) => {
         const d = reduced ? 0 : 15 + i * 5;
@@ -75,16 +76,16 @@ export default function Orbit() {
           u * el.clientWidth + x * d,
           -v * el.clientHeight -
             y * d +
-            Math.sin(t + i) * 6 -
-            scrollY * d * 0.006,
+            Math.sin(t + i) * 13 -
+            scrollY * d * 0.011,
           0,
         );
         m.rotation.set(
           0.45 + Math.sin(t * 0.6 + i) * 0.35,
           g === ring ? 0.9 : -0.35,
-          0.6 * i + t * 0.22,
+          0.6 * i + t * 0.42 + scrollY * d * 0.0002,
         );
-        m.scale.setScalar(Math.min(1, el.clientWidth / 1250));
+        m.scale.setScalar(Math.min(1, el.clientWidth / 720));
       });
       renderer.render(scene, camera);
     });
