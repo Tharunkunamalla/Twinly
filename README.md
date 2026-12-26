@@ -8,7 +8,7 @@ Twinly is a two-player browser game about shared instincts. Choose a game, answe
 - **Private rooms** let the host choose 5, 10, 15, 20 or endless rounds. Share the invitation link or enter the six-character code under **Join room**. Both players use the host’s selection.
 - **Solo** on a game ticket opens a practice round with an example answer. The [daily challenge](#daily-leaderboard) compares one photo pick with the crowd.
 
-**Live counts** reflect browser connections on the same server. Each tab counts separately. Online includes visitors, while each public queue shows players waiting and playing separately. The private length menu counts people in private lobbies and ongoing games at each length. Finished games drop out of the active counts.
+**Live counts** reflect browser connections on the same server. Each tab counts separately. Online includes visitors, while each public queue shows players waiting and playing separately. Private rooms hold two players and are excluded from public queue counts. Finished games drop out of the active counts.
 
 Each player has a separate timer and moves forward immediately after locking in. A comparison appears only once both players finish that round. At expiry the server submits a valid saved draft or skips the round. Skipped rounds do not count toward Mind Sync.
 
