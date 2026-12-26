@@ -44,19 +44,14 @@ function publish() {
     const games = Object.fromEntries(
       [-1, ...modes.keys()].map((i) => [i, { waiting: 0, playing: 0 }]),
     );
-    const privatePlayers = counts.map(() => 0);
     for (const r of rooms.values()) {
-      if (r.phase === "result") continue;
-      if (r.mode === undefined)
-        privatePlayers[counts.indexOf(r.original)] += r.players.length;
-      else
-        games[r.mode][r.phase === "search" ? "waiting" : "playing"] +=
-          r.players.length;
+      if (r.phase === "result" || r.mode === undefined) continue;
+      games[r.mode][r.phase === "search" ? "waiting" : "playing"] +=
+        r.players.length;
     }
     io.emit("presence", {
       online: io.sockets.sockets.size,
       games,
-      privatePlayers,
     });
   });
 }
