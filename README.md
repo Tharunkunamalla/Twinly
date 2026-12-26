@@ -1,6 +1,16 @@
 # Twinly
 
-A two-player browser game about shared instincts. Create a room, share the link and answer independently. Each player advances independently. A comparison appears only when both players have finished that round. Timers run separately for each player. At expiry the server submits a valid saved draft or skips the round. Skipped rounds do not count toward Mind Sync.
+Twinly is a two-player browser game about shared instincts. Choose a game, answer independently and see how closely your decisions match.
+
+## Ways to play
+
+- **Play online** opens the game list. Select a title to search for another player in that game, or choose **Mixed games** for variety. Both players get the same ten challenges. The server assigns Violet and Orange as nicknames. No code or account is required. Cancel the search to switch queues.
+- **Private rooms** let the host choose 5, 10, 15, 20 or endless rounds. Share the invitation link or enter the six-character code under **Join room**. Both players use the host’s selection.
+- **Solo** on a game ticket opens a practice round with an example answer. The [daily challenge](#daily-leaderboard) compares one photo pick with the crowd.
+
+**Live counts** reflect browser connections on the same server. Each tab counts separately. Online includes visitors, while each public queue shows players waiting and playing separately. The private length menu counts people in private lobbies and ongoing games at each length. Finished games drop out of the active counts.
+
+Each player has a separate timer and moves forward immediately after locking in. A comparison appears only once both players finish that round. At expiry the server submits a valid saved draft or skips the round. Skipped rounds do not count toward Mind Sync.
 
 ## Run locally
 
@@ -15,11 +25,11 @@ Open http://localhost:3000 in two windows to play. For other devices, use a reac
 
 ## Production
 
-Run `npm run build`, then `npm start`. Serve the Node app behind HTTPS with WebSocket support. A static file host alone cannot run the rooms. Run one Node process with persistent storage. Restarting ends active rooms. SQLite stores generated WebPs, job state and today’s anonymous browser IDs, picks and public nicknames. The default database directory is .cache. Set TWINLY_DATA to a persistent private directory outside the web root for production.
+Run `npm run build`, then `npm start`. Serve the Node app behind HTTPS with WebSocket support. A static file host alone cannot run the rooms. Run one Node process with persistent storage. Matchmaking, presence and rooms live in memory. Restarting clears all three. SQLite stores generated WebPs, job state and today’s anonymous browser IDs, picks and public nicknames. The default database directory is .cache. Set TWINLY_DATA to a persistent private directory outside the web root for production.
 
 ## Rounds
 
-Choose 5, 10, 20 or endless rounds. Quick matches open with five different game types. Deep Sync covers all seven categories, including a two-camera cinema in round seven. Recently played photos may be replaced with fresh scenes.
+Private matches open with five different game types. A 20-round match covers all seven categories, including a two-camera cinema in round seven. Recently played photos may be replaced with fresh scenes.
 
 Mind Sync averages scored rounds equally. Scores compare players with each other, so two similar estimates can score highly even when both miss the target. Pins use distance, timers use the gap relative to the target, and fill levels use the difference in proportions. Pizza cuts compare angle and offset independently of drag direction. Colour, superpower and maze choices require an exact match. Strokes are sampled at equal intervals to compare outlines and size, while obstacle routes compare overlap and length. Trees use the closest pairing across all six permutations. Furniture is paired by item.
 
@@ -51,4 +61,4 @@ One pick per browser cookie per UTC day. All players see the same prompt. After 
 
 ## Checks
 
-Run `npm test` for deck and scoring checks. For a manual match, create a Classic room, join from a second browser, lock one answer and confirm the other browser shows no answer. Finish ten rounds, save the PNG and request a rematch in both windows.
+Run `npm test` for matchmaking, timers, decks, scoring, leaderboard and image generation checks. To test online play, select SameChoice in two windows. The first waits and the second starts a ten-round match. Selecting different games keeps the windows in separate queues. For a manual match, create a Classic room, join from a second browser, lock one answer and confirm the other browser shows no answer. Finish ten rounds, save the PNG and request a rematch in both windows.
