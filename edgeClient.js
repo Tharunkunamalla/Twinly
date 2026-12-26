@@ -1,5 +1,5 @@
 // Mirror the match event interface over a same-origin Cloudflare WebSocket.
-export function edgeClient() {
+export function edgeClient(visitor) {
   const handlers = new Map();
   let ws,
     lookup,
@@ -8,7 +8,9 @@ export function edgeClient() {
     ws.send(JSON.stringify(args));
   }
   function connect() {
-    ws = new WebSocket("wss://" + location.host + "/live");
+    ws = new WebSocket(
+      "wss://" + location.host + "/live?visitor=" + encodeURIComponent(visitor),
+    );
     ws.onopen = () => {
       delay = 1000;
       if (lookup) send(["roomLength", lookup.code]);
