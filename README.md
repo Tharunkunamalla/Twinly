@@ -27,9 +27,23 @@ Mind Sync averages round scores equally. Scores compare players with each other,
 
 The seven atlases contain 100 starter images with four prompts each. Each player keeps the most recent 25 scene IDs locally. The deck avoids either player’s recent images and prioritizes fresh additions.
 
-To enable paid image generation, configure OPENAI_API_KEY as a server secret and set TWINLY_AI=1, then restart. Never put the key in frontend code. TWINLY_MODEL defaults to gpt-image-2.6-flare. The worker sends only server-created scene descriptions. No player content goes to the provider.
+## Cloudflare Workers Free setup
 
-With generation enabled, every ten finished matches of at least five rounds enqueue one job. One worker checks the queue on startup, after enqueueing and every 30 seconds. Pending jobs are capped at 20. The daily cap is 20 attempts UTC and TWINLY_MONTHLY_ATTEMPTS defaults to 40. These count requests, including failures, and do not guarantee a dollar ceiling. Failed and interrupted requests are never retried automatically. The worker validates image dimensions, compresses to WebP, rejects duplicate output hashes and saves four category-based questions. A failed job cannot delay a match.
+Use only a Workers Free account. On Workers Paid, other usage can exhaust the shared free allowance and cause charges. Twinly cannot verify billing with an inference token. Keep generation disabled if the plan is unknown or changes.
+
+1. Open [Cloudflare Workers AI](https://dash.cloudflare.com/), select your account and use the REST API setup under Workers AI.
+2. Copy the Account ID and create a Workers AI token with Workers AI Read and Edit restricted to that account. See [Cloudflare’s guide](https://developers.cloudflare.com/workers-ai/get-started/rest-api/).
+3. Set these server environment variables or put them in the ignored project-root .env file. Never use a VITE_ prefix or commit credentials.
+
+```dotenv
+TWINLY_AI=cloudflare-free
+CLOUDFLARE_ACCOUNT_ID=your_account_id
+CLOUDFLARE_API_TOKEN=your_token
+```
+
+4. Restart with npm start or npm run dev. Remove TWINLY_AI and restart to disable. The worker only sends server-created scene descriptions to FLUX.1 Schnell with four steps. It crops square results centrally to 3:2. HTTP 429 or error 3036 pauses generation until UTC midnight and retains the job. No fallback provider is configured.
+
+With generation enabled, every ten finished matches of at least five rounds enqueue one job. One worker checks the queue on startup, after enqueueing and every 30 seconds. Pending jobs are capped at 20. The daily cap is 20 attempts UTC and TWINLY_MONTHLY_ATTEMPTS defaults to 40. These count requests, including failures, and do not guarantee a dollar ceiling. Other failed and interrupted requests are never retried automatically. The worker validates image dimensions, compresses to WebP, rejects duplicate output hashes and saves four category-based questions. A failed job cannot delay a match.
 
 ## Daily leaderboard
 
