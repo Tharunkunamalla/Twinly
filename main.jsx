@@ -1,4 +1,4 @@
-import { Theme, Mascots } from "./Sky";
+import { Mascots } from "./Sky";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { io } from "socket.io-client";
@@ -18,6 +18,7 @@ import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 import Home, { Logo } from "./Home";
+import "./play.css";
 import Round, { History } from "./Round";
 import Result from "./Result";
 import { counts, modes } from "./game";
@@ -91,6 +92,40 @@ function RoomLobby({ room }) {
     </div>
   );
 }
+function MatchSearch({ game, presence }) {
+  const name = modes[game] ?? "Mixed games";
+  return (
+    <div className="matchSearch">
+      <div className="radar" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <Mascots compact />
+      </div>
+      <div className="searchCopy">
+        <div className="gameTag">{name} · 10 rounds</div>
+        <h1 role="status">
+          Finding a player
+          <span aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+        </h1>
+        <p>The game starts automatically when another player picks {name}.</p>
+        <div className="queueStats">
+          <Users size={17} />
+          {presence?.online ?? "…"} online <span>·</span>{" "}
+          {presence?.games[game].playing ?? 0} playing this game
+        </div>
+        <button className="btn outline" onClick={() => socket.emit("leave")}>
+          <X size={17} />
+          Cancel search
+        </button>
+      </div>
+    </div>
+  );
+}
 function App() {
   const [page, go] = useState(invite ? "join" : ""),
     [name, nick] = useState(localStorage.nick || ""),
@@ -126,7 +161,7 @@ function App() {
     });
     socket.on("ended", (self) => {
       reset();
-      if (!self) toast("The other player left.");
+      if (!self) toast("The other player left.", { id: "departed" });
     });
     socket.on("disconnect", () => {
       setPresence(null);
@@ -151,6 +186,7 @@ function App() {
   }, [page, code, r]);
   function search(mode) {
     if (!socket.connected) return toast.error("Connecting… Try again shortly.");
+    toast.remove("departed");
     choose(mode);
     open("online");
     socket.emit("enter", {
@@ -165,6 +201,7 @@ function App() {
     if (!name.trim()) return toast.error("Enter your nickname.");
     if (page === "join" && !/^[A-F0-9]{6}$/i.test(code))
       return toast.error("Enter a six-character room code.");
+    toast.remove("departed");
     localStorage.nick = name.trim();
     socket.emit("enter", {
       name,
@@ -177,12 +214,20 @@ function App() {
   const setup = (!r && (joining || page === "create")) || r?.phase === "lobby";
   if (!page) return <Home {...{ open, search, presence }} />;
   return (
-    <div className={setup ? "landing roomPage" : "app"}>
+    <div className={setup ? "landing roomPage" : "landing playPage"}>
       <header>
         <Logo />
-        <div className="ml-auto mr-4">
-          <Theme />
-        </div>
+        {!setup && !searching && r && (
+          <div className="versus">
+            {r.names.map((n, i) => (
+              <span key={i}>
+                <i />
+                {n}
+                {i === r.me ? " (you)" : ""}
+              </span>
+            ))}
+          </div>
+        )}
         {!searching && (
           <button onClick={() => (r ? socket.emit("leave") : reset())}>
             <X size={18} />
@@ -191,30 +236,12 @@ function App() {
         )}
       </header>
       <div
-        className={setup ? "roomCard pop" : "panel pop"}
-        key={r?.phase === "result" ? "result" : r?.round || page}
+        className={setup ? "roomCard pop" : "matchWrap"}
+        key={searching ? "search" : r?.phase || page}
       >
         {setup && <RoomTicket />}
         {searching ? (
-          <div role="status" className="grid justify-items-center gap-4">
-            <Mascots compact />
-            <strong>{modes[game] ?? "Mixed games"} · 10 rounds</strong>
-            <h3>Finding a player…</h3>
-            <p>
-              Play starts automatically when someone else picks{" "}
-              {modes[game] ?? "mixed games"}.
-            </p>
-            <small>
-              {presence?.online ?? "…"} online ·{" "}
-              {presence?.games[game].playing ?? 0} playing this game
-            </small>
-            <button
-              className="btn outline"
-              onClick={() => socket.emit("leave")}
-            >
-              Cancel search
-            </button>
-          </div>
+          <MatchSearch game={game} presence={presence} />
         ) : !r ? (
           <form className="roomBody" onSubmit={enter}>
             <h1>
@@ -302,13 +329,14 @@ function App() {
         ) : r.phase === "result" ? (
           <Result {...{ r, socket, copy }} />
         ) : r.phase === "review" ? (
-          <>
+          <div className="finished">
+            <Mascots compact />
             <h3>Your rounds are complete</h3>
             <p>
               Explore the comparisons below. Your final score appears
               automatically when both players finish.
             </p>
-          </>
+          </div>
         ) : (
           <Round key={r.round} {...{ r, socket }} />
         )}
