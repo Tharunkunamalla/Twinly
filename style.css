@@ -371,88 +371,6 @@ header .dark {
   background: var(--cta);
   color: var(--base);
 }
-.intro {
-  position: relative;
-  isolation: isolate;
-  overflow: clip;
-  min-height: max(750px, 100svh);
-  display: flex;
-  flex-direction: column;
-}
-.intro header {
-  margin-block: 0;
-  width: 100%;
-}
-.skyStage,
-.sky,
-.dust {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.skyStage {
-  --offset: var(--travel);
-  z-index: -1;
-  --travel: 0px;
-  --turn: 0deg;
-}
-.sky {
-  background: url(/sky.webp) center bottom/100% 100% no-repeat;
-  transform: translateY(calc(var(--travel) * 0.48));
-}
-:root[data-theme="light"] .sky {
-  filter: hue-rotate(20deg);
-  opacity: 0.24;
-  mix-blend-mode: multiply;
-}
-:root[data-theme="light"] .intro {
-  background: linear-gradient(120deg, #fff, #f8edff 60%, #ffaedd);
-}
-:root[data-theme="light"] .sky:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(120deg, #fff 15%, #fff9 48%, transparent);
-}
-.dust {
-  background:
-    radial-gradient(1.5px 1.5px at 24% 65%, #fff, transparent),
-    radial-gradient(2px 2px at 64% 23%, #fff, transparent);
-  background-size:
-    198px 172px,
-    271px 224px;
-  opacity: 0.65;
-  transform: translateY(calc(var(--travel) * 0.22));
-  animation: twinkle 4s infinite alternate;
-}
-@keyframes twinkle {
-  to {
-    opacity: 0.25;
-  }
-}
-.constellation {
-  position: absolute;
-  width: min(49vw, 840px);
-  aspect-ratio: 1.18;
-  top: 49%;
-  left: 72.5%;
-  translate: -50% -50%;
-}
-.ellipse {
-  position: absolute;
-  inset: 19% -4%;
-  border: 1px solid #e4ccff61;
-  border-radius: 50%;
-  transform: rotate(calc(-26deg + var(--turn)));
-}
-.ellipse.second {
-  inset: 25% -5%;
-  transform: rotate(calc(24deg - var(--turn)));
-  border-style: dashed;
-}
-[data-theme="light"] .ellipse {
-  border-color: #6634bb61;
-}
 .friends {
   z-index: 1;
   position: absolute;
@@ -490,43 +408,6 @@ header .dark {
     transform: translateY(-3%) rotate(4deg);
   }
 }
-.buddy span {
-  position: absolute;
-  top: -4%;
-  left: 25%;
-  padding: 6px 15px;
-  background: #7330f6;
-  color: white;
-  border: 2px solid white;
-  border-radius: 18px 18px 2px 18px;
-  transform: rotate(-10deg);
-  font-size: clamp(13px, 1.1vw, 18px);
-  font-weight: 750;
-  box-shadow: 0 4px 12px #13042542;
-}
-.buddy span svg {
-  position: absolute;
-  left: 96%;
-  top: 90%;
-  stroke: white;
-  color: #7330f6;
-  rotate: 180deg;
-}
-.buddy1 span {
-  background: #ff6816;
-  left: 50%;
-  top: 96%;
-  transform: rotate(9deg);
-  border-radius: 2px 18px 18px;
-}
-.buddy1 span svg {
-  color: #ff6816;
-  rotate: 0deg;
-  top: auto;
-  bottom: 90%;
-  left: auto;
-  right: 96%;
-}
 .miniDuo {
   width: 160px;
   position: relative;
@@ -536,46 +417,6 @@ header .dark {
 .miniDuo .buddy {
   top: 0;
   width: 50%;
-}
-.hero {
-  width: 100%;
-  max-width: 1720px;
-  padding: 55px 6% 125px;
-  margin: auto;
-}
-.copy {
-  animation: in 0.7s both;
-  width: max-content;
-}
-.pill {
-  gap: 8px;
-  border: 1px solid var(--line);
-  background: #b98aff18;
-  color: var(--accent);
-  font-size: 15px;
-  font-weight: 700;
-  padding: 8px 16px;
-  border-radius: 30px;
-  width: max-content;
-  margin-bottom: 26px;
-}
-h1 {
-  font-size: clamp(64px, 7.8vw, 134px);
-  letter-spacing: -0.068em;
-}
-em {
-  color: var(--accent);
-}
-em svg {
-  color: #ff914a;
-  bottom: -5%;
-}
-.copy p {
-  font-size: clamp(18px, 1.48vw, 24px);
-  margin: 34px 0 28px;
-}
-.copy .actions {
-  justify-content: flex-start;
 }
 .primary {
   background: linear-gradient(#905bff, #7132ed);
@@ -590,27 +431,6 @@ em svg {
   border: 1.5px solid color-mix(in srgb, var(--text) 60%, transparent);
   box-shadow: none;
   backdrop-filter: blur(10px);
-}
-.explore {
-  position: absolute;
-  bottom: 3.8%;
-  align-self: center;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #160c27ae;
-  color: white;
-  border-radius: 25px;
-  font-size: 14px;
-  padding: 11px 18px;
-  backdrop-filter: blur(14px);
-}
-.explore:hover {
-  background: #44208f;
-  color: white;
-}
-.explore svg {
-  animation: point 1s infinite alternate;
 }
 @keyframes point {
   to {
@@ -805,16 +625,6 @@ footer {
   header .btn {
     height: 44px;
   }
-  .hero {
-    padding-left: 4%;
-  }
-  .copy p {
-    font-size: 17px;
-  }
-  .constellation {
-    left: 74%;
-    width: 46vw;
-  }
   .tiles {
     grid-template-columns: 1fr;
   }
@@ -858,65 +668,6 @@ footer {
     box-shadow: 0 6px 28px #31115066;
     gap: 20px;
   }
-  .intro {
-    min-height: 0;
-  }
-  .hero {
-    padding: 23px 0 98px;
-    text-align: center;
-  }
-  .sky {
-    background-size: auto 100%;
-    background-position: 65% 100%;
-  }
-  .constellation {
-    width: min(80vw, 395px);
-    left: 50%;
-    top: calc(180px + min(28vw, 145px) + min(34vw, 168px));
-  }
-  .copy {
-    margin: auto;
-    width: 100%;
-  }
-  .pill {
-    font-size: 13px;
-    margin: 0 auto 14px;
-    padding: 6px 13px;
-  }
-  h1 {
-    font-size: min(14vw, 74px);
-  }
-  .copy p {
-    margin: min(87vw, 426px) 0 20px;
-    font-size: 17px;
-  }
-  .copy .actions {
-    justify-content: center;
-    gap: 10px;
-  }
-  .copy small {
-    margin-top: 18px;
-  }
-  .copy .btn {
-    padding: 0 16px;
-    font-size: 15px;
-  }
-  .copy .primary svg:last-child {
-    display: none;
-  }
-  .buddy span {
-    font-size: 12px;
-    padding: 3px 10px;
-  }
-  .buddy span svg {
-    width: 18px;
-    height: 18px;
-  }
-  .explore {
-    bottom: 2%;
-    font-size: 13px;
-    padding: 8px 13px;
-  }
   section {
     padding: 72px 0;
   }
@@ -949,25 +700,6 @@ footer {
   }
   .app header button {
     font-size: 14px;
-  }
-}
-@media (max-width: 767px) {
-  .constellation {
-    --travel: min(175px, var(--offset, 0px));
-  }
-  .intro .actions {
-    flex-wrap: wrap;
-  }
-}
-@media (max-width: 360px) {
-  header .dark {
-    padding: 0 10px;
-  }
-  header .dark svg {
-    display: none;
-  }
-  .copy .btn {
-    padding: 0 10px;
   }
 }
 @supports (animation-timeline: view()) {
