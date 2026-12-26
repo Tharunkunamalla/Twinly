@@ -2,7 +2,7 @@ import express from "express";
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
 import { Server } from "socket.io";
-import { deck, evaluate, valid, counts } from "./game.js";
+import { deck, evaluate, valid, counts, modes } from "./game.js";
 const app = express(),
   http = createServer(app),
   io = new Server(http, { maxHttpBufferSize: 40000 });
@@ -35,6 +35,31 @@ if (process.argv.includes("--dev")) {
   );
 } else app.use(express.static("dist"));
 const rooms = new Map();
+const waiting = new Map();
+let pending;
+function publish() {
+  if (pending) return;
+  pending = setImmediate(() => {
+    pending = null;
+    const games = Object.fromEntries(
+      [-1, ...modes.keys()].map((i) => [i, { waiting: 0, playing: 0 }]),
+    );
+    const privatePlayers = counts.map(() => 0);
+    for (const r of rooms.values()) {
+      if (r.phase === "result") continue;
+      if (r.mode === undefined)
+        privatePlayers[counts.indexOf(r.original)] += r.players.length;
+      else
+        games[r.mode][r.phase === "search" ? "waiting" : "playing"] +=
+          r.players.length;
+    }
+    io.emit("presence", {
+      online: io.sockets.sockets.size,
+      games,
+      privatePlayers,
+    });
+  });
+}
 const seconds = {
   choice: 10,
   shade: 10,
@@ -55,7 +80,8 @@ function send(r, only) {
     if (only && p !== only) return;
     const phase = r.phase === "play" && p.done ? "review" : r.phase;
     p.socket.emit("state", {
-      code: r.code,
+      code: r.mode === undefined ? r.code : undefined,
+      mode: r.mode,
       me: i,
       names: r.players.map((x) => x.name),
       limit: r.limit,
@@ -84,9 +110,10 @@ function begin(r, p) {
       r.pool = deck(
         r.players.flatMap((x) => x.recent),
         library,
+        r.mode,
       );
     const challenge =
-      p.index === 6
+      p.index === 6 && (r.mode ?? -1) <= 0
         ? {
             m: 0,
             kind: "seat",
@@ -103,6 +130,7 @@ function begin(r, p) {
   p.timer = setTimeout(() => submit(r, p, p.draft), p.duration);
 }
 function start(r) {
+  publish();
   r.phase = "play";
   r.match++;
   r.limit = r.original;
@@ -144,6 +172,7 @@ function submit(r, p, a) {
   begin(r, p);
   if (r.players.every((x) => x.done)) {
     r.phase = "result";
+    publish();
     if (r.scores.filter((v) => v.value !== null).length >= 5)
       setImmediate(() => {
         try {
@@ -156,28 +185,43 @@ function submit(r, p, a) {
   send(r, answers.includes(undefined) ? p : null);
 }
 io.on("connection", (socket) => {
+  publish();
   let room, player;
   const fail = (s) => socket.emit("problem", s);
+  socket.on("roomLength", (code, reply) => {
+    if (typeof reply !== "function") return;
+    const target = rooms.get(code);
+    reply(target?.phase === "lobby" ? target.limit : null);
+  });
   socket.on("enter", (data) => {
     if (room || !data) return;
-    const { name, code, type, recent } = data;
+    const { name, code, type, recent, mode } = data;
+    const online = mode !== undefined;
     if (
-      typeof name !== "string" ||
-      !name.trim() ||
-      name.length > 18 ||
-      !Array.isArray(recent)
+      online &&
+      (code || !Number.isInteger(mode) || mode < -1 || mode >= modes.length)
+    )
+      return fail("Choose a game.");
+    if (!Array.isArray(recent)) return fail("Invalid recent games.");
+    if (
+      !online &&
+      (typeof name !== "string" || !name.trim() || name.length > 18)
     )
       return fail("Check your nickname.");
-    if (code) {
+    if (online && waiting.has(mode)) {
+      room = waiting.get(mode);
+      waiting.delete(mode);
+    } else if (code) {
       const r = rooms.get(code);
-      if (!r || r.players.length !== 1)
+      if (!r || r.phase !== "lobby" || r.players.length !== 1)
         return fail(
           "Room unavailable. Check the code or ask for a fresh link.",
         );
       room = r;
     } else {
-      if (!Number.isInteger(type) || counts[type] === undefined)
+      if (!online && (!Number.isInteger(type) || counts[type] === undefined))
         return fail("Choose a game length.");
+      const limit = online ? 10 : counts[type];
       let id;
       do {
         id = randomBytes(3).toString("hex").toUpperCase();
@@ -185,22 +229,24 @@ io.on("connection", (socket) => {
       room = {
         code: id,
         players: [],
-        limit: counts[type],
-        original: counts[type],
-        endless: !counts[type],
+        limit,
+        mode,
+        original: limit,
+        endless: !limit,
         match: 0,
-        phase: "lobby",
+        phase: online ? "search" : "lobby",
         round: 0,
         scores: [],
         pool: [],
       };
       rooms.set(id, room);
+      if (online) waiting.set(mode, room);
     }
     player = {
       socket,
       index: 0,
       deadline: 0,
-      name: name.trim(),
+      name: online ? (room.players.length ? "Orange" : "Violet") : name.trim(),
       recent: recent.slice(0, 25).filter(Number.isInteger),
       ready: false,
       detach: () => {
@@ -208,6 +254,7 @@ io.on("connection", (socket) => {
       },
     };
     room.players.push(player);
+    publish();
     if (room.players.length === 2) start(room);
     else send(room);
   });
@@ -242,6 +289,8 @@ io.on("connection", (socket) => {
   function leave() {
     if (!room) return;
     rooms.delete(room.code);
+    if (waiting.get(room.mode) === room) waiting.delete(room.mode);
+    publish();
     for (const p of room.players) clearTimeout(p.timer);
     for (const p of room.players)
       if (p !== player) {
@@ -254,7 +303,10 @@ io.on("connection", (socket) => {
     leave();
     socket.emit("ended", true);
   });
-  socket.on("disconnect", leave);
+  socket.on("disconnect", () => {
+    leave();
+    publish();
+  });
 });
 export { http, io, db };
 http.listen(process.env.PORT || 3000, () => console.log("Twinly ready"));
