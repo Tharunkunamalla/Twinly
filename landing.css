@@ -1262,3 +1262,327 @@
     display: none;
   }
 }
+.roomPage {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.roomPage header > button {
+  border: 1px solid var(--line);
+  padding: 9px 16px;
+  border-radius: 40px;
+  font-size: 14px;
+}
+.roomCard {
+  align-self: center;
+  display: grid;
+  grid-template-columns: 43% 57%;
+  width: min(92%, 920px);
+  margin: 36px auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  padding: 12px;
+  box-shadow: 0 18px 65px #2713470c;
+}
+.roomTicket {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  overflow: hidden;
+  position: relative;
+  border-radius: 22px;
+  color: white;
+  background:
+    radial-gradient(circle at 50% 60%, #a278ff, transparent 58%),
+    linear-gradient(145deg, #7442ff, #4a23bb);
+  mask:
+    radial-gradient(circle at 0 calc(100% - 65px), transparent 10px, #000 11px)
+      left/51% 100% no-repeat,
+    radial-gradient(
+        circle at 100% calc(100% - 65px),
+        transparent 10px,
+        #000 11px
+      )
+      right/51% 100% no-repeat;
+}
+.ticketScene {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 24px;
+  padding: 30px 0;
+  isolation: isolate;
+  background: radial-gradient(#ffffff29 1px, transparent 1.4px) center/20px 20px;
+}
+.ticketScene b {
+  font: 850 clamp(42px, 5.3vw, 58px)/0.96 var(--display);
+  letter-spacing: -0.06em;
+  text-align: center;
+}
+.ticketScene b span {
+  color: #ff9341;
+}
+.ticketPair {
+  position: relative;
+  width: 82%;
+  padding: 10px;
+}
+.ticketPair:before,
+.ticketPair:after {
+  content: "";
+  position: absolute;
+  inset: 15% -9%;
+  border: 2px dashed #ffffff70;
+  border-radius: 50%;
+  rotate: -17deg;
+  z-index: -1;
+}
+.ticketPair:after {
+  inset: 3% -16%;
+  border: 1px solid #ffffff38;
+}
+.ticketPair .miniDuo {
+  width: 100%;
+  rotate: -8deg;
+  filter: drop-shadow(0 12px 8px #2810454f);
+}
+.ticketPair .buddy1 {
+  top: 16%;
+}
+.ticketPair svg {
+  position: absolute;
+  fill: currentColor;
+  color: #ffce54;
+  width: 33px;
+  height: 33px;
+  left: 4%;
+  top: 0;
+}
+.ticketPair svg:last-child {
+  inset: auto 3% 0 auto;
+  color: white;
+  width: 23px;
+}
+.ticketStub,
+.ticketStub span,
+.roomStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ticketStub {
+  height: 65px;
+  justify-content: space-between;
+  padding: 0 9%;
+  border-top: 2px dashed #ffffff60;
+  font-size: 14px;
+  font-weight: 650;
+}
+.roomBody {
+  padding: 40px clamp(28px, 4.5vw, 58px);
+  align-self: center;
+  min-width: 0;
+}
+.roomBody h1 {
+  font-size: clamp(34px, 4vw, 46px);
+  font-weight: 850;
+  line-height: 1.04;
+}
+.roomBody h1 span,
+.roomSwitch button,
+.roomBody small {
+  color: var(--accent);
+}
+.roomBody p {
+  font-size: 16px;
+  color: var(--muted);
+  margin: 10px 0 26px;
+}
+.roomBody label,
+.roomBody legend {
+  font-size: 15px;
+  color: inherit;
+  font-weight: 700;
+}
+.roomField {
+  display: block;
+  position: relative;
+  margin-top: 8px;
+}
+.roomField svg {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  color: var(--muted);
+}
+.roomField input {
+  margin: 0;
+  height: 51px;
+  background: var(--base);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding-left: 46px;
+  font-size: 16px;
+}
+.roomKey:not(:placeholder-shown) {
+  letter-spacing: 0.16em;
+  font-weight: 750;
+}
+.roomBody small {
+  margin-top: 6px;
+}
+.roomBody fieldset {
+  margin-top: 20px;
+  min-width: 0;
+}
+.roundOptions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) 1.65fr;
+  gap: 7px;
+  margin-top: 8px;
+}
+.roundOptions label {
+  margin: 0;
+  cursor: pointer;
+  position: relative;
+}
+.roundOptions span {
+  display: grid;
+  place-items: center;
+  height: 49px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.roundOptions label:hover span,
+.roundOptions input:checked + span {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.roundOptions input:checked + span {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.roundOptions input:focus-visible + span {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.roomBody .btn {
+  width: 100%;
+  height: 52px;
+  font-size: 17px;
+  margin-top: 26px;
+}
+.roomSwitch {
+  text-align: center;
+  font-size: 15px;
+  margin-top: 18px;
+  color: var(--muted);
+}
+.roomSwitch button:hover {
+  text-decoration: underline;
+}
+.copyCode {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  width: 100%;
+  padding: 20px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  color: var(--accent);
+  border: 1px dashed var(--accent);
+}
+.copyCode span {
+  font-size: 14px;
+}
+.copyCode b {
+  font: 800 32px var(--display);
+  letter-spacing: 0.14em;
+  grid-column: 1;
+}
+.copyCode svg {
+  grid-area: 1/2/3/3;
+}
+.roomStatus {
+  font-size: 14px;
+  margin: 20px 0 0;
+  color: var(--muted);
+}
+.roomStatus i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--pop);
+}
+@media (max-width: 760px) {
+  .roomCard {
+    display: block;
+    max-width: 460px;
+    margin: 20px auto;
+    padding: 8px;
+    border-radius: 26px;
+  }
+  .roomTicket {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    border-radius: 19px;
+    mask: none;
+  }
+  .ticketScene {
+    padding: 8px 0;
+  }
+  .ticketScene b {
+    display: none;
+  }
+  .ticketPair {
+    max-width: 168px;
+  }
+  .ticketPair svg {
+    width: 18px;
+    height: 18px;
+  }
+  .ticketPair:before {
+    inset: 18% 0;
+  }
+  .ticketPair:after {
+    inset: 4% -5%;
+  }
+  .ticketStub {
+    flex-direction: column;
+    justify-content: center;
+    align-items: start;
+    height: auto;
+    padding: 0 0 0 14%;
+    border: 0;
+    border-left: 2px dashed #ffffff60;
+    font-size: 13px;
+  }
+  .roomBody {
+    padding: 24px 14px 18px;
+  }
+  .roomBody p {
+    margin-bottom: 18px;
+    font-size: 15px;
+  }
+  .roomBody h1 {
+    font-size: 32px;
+  }
+  .roomBody fieldset,
+  .roomBody > label {
+    margin-top: 16px;
+  }
+  .roundOptions {
+    gap: 5px;
+  }
+  .roundOptions label {
+    font-size: 14px;
+  }
+  .roomPage header > button {
+    padding: 7px 10px;
+    gap: 4px;
+  }
+  .roomBody .btn {
+    margin-top: 20px;
+  }
+}
