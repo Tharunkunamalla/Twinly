@@ -1,6 +1,7 @@
 import { Mascots } from "./Sky";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
+import { edgeClient } from "./edgeClient";
 import { io } from "socket.io-client";
 import toast, { Toaster } from "react-hot-toast";
 import {
@@ -22,7 +23,10 @@ import "./play.css";
 import Round, { History } from "./Round";
 import Result from "./Result";
 import { counts, modes } from "./game";
-const socket = io({ autoConnect: false });
+const socket =
+  import.meta.env.VITE_CLOUDFLARE === "true"
+    ? edgeClient()
+    : io({ autoConnect: false });
 const invite = new URLSearchParams(location.search).get("room") || "";
 async function copy(value) {
   try {
