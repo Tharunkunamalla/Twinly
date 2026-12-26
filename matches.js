@@ -16,8 +16,15 @@ export function installMatches(io, library, queue) {
         games[r.mode][r.phase === "search" ? "waiting" : "playing"] +=
           r.players.length;
       }
+      const visitors = new Set();
+      for (const socket of io.sockets.sockets.values()) {
+        const id = socket.handshake?.auth?.visitor;
+        visitors.add(
+          typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id) ? id : socket,
+        );
+      }
       io.emit("presence", {
-        online: io.sockets.sockets.size,
+        online: visitors.size,
         games,
       });
     });
