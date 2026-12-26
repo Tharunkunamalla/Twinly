@@ -22,13 +22,13 @@ import Daily from "./Daily";
 
 export const icons = [MapPin, Palette, Timer, Route, Pencil, Sofa, Pizza];
 const descriptions = [
-  "Hide a bedroom key or choose a cinema seat from different angles. Closer pins score higher.",
-  "Pick a colour or a superpower from the same options. Only identical picks match.",
-  "Stop a hidden clock after ten seconds. Compare your timing down to a hundredth of a second.",
-  "Trace a path around rocks or choose a maze exit. See where your routes split.",
-  "Sketch a circle, a triangle or a missing butterfly wing. Overlay both drawings to compare size and shape.",
-  "Plant three trees or furnish a room. Compare where each object ended up.",
-  "Halve a pizza, fill a glass or find the centre by eye. Compare cuts, levels and distances.",
+  "Pick a meeting spot in the station.",
+  "Choose your favourite superpower.",
+  "Stop a hidden clock at five seconds.",
+  "Find your way out of a maze.",
+  "Sketch a triangle in one stroke.",
+  "Plant three trees in a garden.",
+  "Slice a pizza into equal halves.",
 ];
 const faq = [
   [
@@ -73,17 +73,7 @@ export default function Home({ open }) {
     return () => window.removeEventListener("scroll", update);
   }, []);
   return (
-    <div className="landing">
-      <div className="signals" id="top">
-        <span>
-          <i />
-          Free to play
-        </span>
-        <span>
-          2 players <b>✳</b> 7 mini-games <b>✳</b> 1 sync score
-        </span>
-        <a href="#daily">Daily challenge ↗</a>
-      </div>
+    <div className="landing" id="top">
       <header>
         <Logo />
         <nav className={menu ? "show" : ""} onClick={() => toggle(false)}>
