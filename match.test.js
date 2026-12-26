@@ -180,11 +180,15 @@ test(
     );
     a.disconnect();
     await cleared;
-    const host = presence(b, (p) => p.privatePlayers[2] === 1);
+    const host = once(b, "presence");
     b.emit("enter", { name: "Host", type: 2, recent: [] });
     const lobby = await next(b);
     assert.equal(lobby.limit, 15);
     assert.equal(await b.emitWithAck("roomLength", lobby.code), 15);
-    assert.equal((await host).privatePlayers[2], 1);
+    const [snapshot] = await host;
+    assert.equal(snapshot.privatePlayers, undefined);
+    assert.ok(
+      Object.values(snapshot.games).every((g) => !g.waiting && !g.playing),
+    );
   },
 );
