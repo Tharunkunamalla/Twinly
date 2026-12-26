@@ -1,6 +1,6 @@
 # Twinly
 
-A two-player browser game about shared instincts. Create a room, share the link and answer independently. Both players must lock in before the server sends either answer.
+A two-player browser game about shared instincts. Create a room, share the link and answer independently. Each player advances independently. A comparison appears only when both players have finished that round. Timers run separately for each player. At expiry the server submits a valid saved draft or skips the round. Skipped rounds do not count toward Mind Sync.
 
 ## Run locally
 
@@ -21,7 +21,7 @@ Run `npm run build`, then `npm start`. Serve the Node app behind HTTPS with WebS
 
 Choose 5, 10, 20 or endless rounds. Quick matches open with five different game types. Deep Sync covers all seven categories, including a two-camera cinema in round seven. Recently played photos may be replaced with fresh scenes.
 
-Mind Sync averages round scores equally. Scores compare players with each other, so two similar estimates can score highly even when both miss the target. Pins use distance, timers use the gap relative to the target, and fill levels use the difference in proportions. Pizza cuts compare angle and offset independently of drag direction. Colour, superpower and maze choices require an exact match. Strokes are sampled at equal intervals to compare outlines and size, while obstacle routes compare overlap and length. Trees use the closest pairing across all six permutations. Furniture is paired by item.
+Mind Sync averages scored rounds equally. Scores compare players with each other, so two similar estimates can score highly even when both miss the target. Pins use distance, timers use the gap relative to the target, and fill levels use the difference in proportions. Pizza cuts compare angle and offset independently of drag direction. Colour, superpower and maze choices require an exact match. Strokes are sampled at equal intervals to compare outlines and size, while obstacle routes compare overlap and length. Trees use the closest pairing across all six permutations. Furniture is paired by item.
 
 ## Scene library and optional growth
 
@@ -43,7 +43,7 @@ CLOUDFLARE_API_TOKEN=your_token
 
 4. Restart with npm start or npm run dev. Remove TWINLY_AI and restart to disable. The worker only sends server-created scene descriptions to FLUX.1 Schnell with four steps. It crops square results centrally to 3:2. HTTP 429 or error 3036 pauses generation until UTC midnight and retains the job. No fallback provider is configured.
 
-With generation enabled, every ten finished matches of at least five rounds enqueue one job. One worker checks the queue on startup, after enqueueing and every 30 seconds. Pending jobs are capped at 20. The daily cap is 20 attempts UTC and TWINLY_MONTHLY_ATTEMPTS defaults to 40. These count requests, including failures, and do not guarantee a dollar ceiling. Other failed and interrupted requests are never retried automatically. The worker validates image dimensions, compresses to WebP, rejects duplicate output hashes and saves four category-based questions. A failed job cannot delay a match.
+With generation enabled, every ten finished matches of at least five rounds enqueue one job. One worker checks the queue on startup, after enqueueing and every 30 seconds. Pending jobs are capped at 20. The cap is 20 attempts per UTC day including failures, with no monthly cap. Keep Workers Free to avoid overage billing. Other failed and interrupted requests are never retried automatically. The worker validates image dimensions, compresses to WebP, rejects duplicate output hashes and saves four category-based questions. A failed job cannot delay a match.
 
 ## Daily leaderboard
 
