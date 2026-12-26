@@ -1,3 +1,4 @@
+import { sceneStyle } from "./catalog";
 import React, { useState, useRef, useEffect } from "react";
 import { Check, ArrowRight, Timer } from "lucide-react";
 import { valid, modes } from "./game";
@@ -29,7 +30,7 @@ export default function Round({ r, socket }) {
   useEffect(() => {
     if (scene != null)
       localStorage.recent = JSON.stringify(
-        [scene, ...JSON.parse(localStorage.recent || "[]")].slice(0, 2),
+        [scene, ...JSON.parse(localStorage.recent || "[]")].slice(0, 25),
       );
   }, [scene]);
   const values = answers || [a];
@@ -38,17 +39,7 @@ export default function Round({ r, socket }) {
     return (
       <svg
         className="board"
-        style={
-          m === 0
-            ? {
-                backgroundImage: "url(/scenes.png)",
-                backgroundPosition:
-                  (scene % 2 ? "right" : "left") +
-                  " " +
-                  (scene > 1 ? "bottom" : "top"),
-              }
-            : {}
-        }
+        style={m === 0 ? sceneStyle(scene) : {}}
         viewBox="0 0 600 400"
         onPointerDown={(e) => {
           if (locked[me]) return;
