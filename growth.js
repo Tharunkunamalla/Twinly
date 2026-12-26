@@ -2,34 +2,50 @@ import sharp from "sharp";
 import { createHash } from "node:crypto";
 import { settings, prompts } from "./catalog.js";
 
-export async function generate(prompt) {
-  const res = await fetch("https://api.openai.com/v1/images/generations", {
+export function configured(env = process.env) {
+  return (
+    env.TWINLY_AI === "cloudflare-free" &&
+    /^[a-f0-9]{32}$/i.test(env.CLOUDFLARE_ACCOUNT_ID || "") &&
+    !!env.CLOUDFLARE_API_TOKEN?.trim()
+  );
+}
+export async function generate(prompt, env = process.env, request = fetch) {
+  if (!configured(env)) throw Error("Workers Free configuration missing");
+  const url =
+    "https://api.cloudflare.com/client/v4/accounts/" +
+    env.CLOUDFLARE_ACCOUNT_ID +
+    "/ai/run/@cf/black-forest-labs/flux-1-schnell";
+  const res = await request(url, {
     method: "POST",
+    redirect: "error",
     signal: AbortSignal.timeout(150000),
     headers: {
       "Content-Type": "application/json",
-      Authorization: "Bearer " + process.env.OPENAI_API_KEY,
+      Authorization: "Bearer " + env.CLOUDFLARE_API_TOKEN.trim(),
     },
-    body: JSON.stringify({
-      model: process.env.TWINLY_MODEL || "gpt-image-2.6-flare",
-      size: "1536x1024",
-      quality: "low",
-      n: 1,
-      prompt,
-    }),
+    body: JSON.stringify({ prompt, steps: 4 }),
   });
-  if (!res.ok) throw Error("Image provider HTTP " + res.status);
-  return Buffer.from((await res.json()).data[0].b64_json, "base64");
+  const data = await res.json().catch(() => null);
+  if (
+    res.status === 429 ||
+    data?.errors?.some((e) => Number(e.code) === 3036)
+  ) {
+    throw Object.assign(Error("Workers AI paused until UTC midnight"), {
+      quota: true,
+    });
+  }
+  if (!res.ok || !data?.success || typeof data.result?.image !== "string")
+    throw Error("Workers AI invalid response (HTTP " + res.status + ")");
+  return Buffer.from(data.result.image, "base64");
 }
 export function growth(db, library, options = {}) {
   const render = options.render || generate;
-  const enabled =
-    options.enabled ??
-    (process.env.TWINLY_AI === "1" && !!process.env.OPENAI_API_KEY);
+  const enabled = options.enabled ?? configured();
   const monthly =
     options.monthly ?? Number(process.env.TWINLY_MONTHLY_ATTEMPTS || 40);
   db.exec(`
  CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, state TEXT, started TEXT);
+ CREATE TABLE IF NOT EXISTS pauses(day TEXT PRIMARY KEY);
  CREATE TABLE IF NOT EXISTS progress(n INTEGER);
  INSERT INTO progress SELECT 0 WHERE NOT EXISTS(SELECT 1 FROM progress);
  CREATE TABLE IF NOT EXISTS art(id INTEGER PRIMARY KEY, hash TEXT UNIQUE, image BLOB, questions TEXT);
@@ -49,6 +65,7 @@ export function growth(db, library, options = {}) {
         .get();
       if (!job) return;
       const date = new Date().toISOString().slice(0, 10);
+      if (db.prepare("SELECT day FROM pauses WHERE day=?").get(date)) return;
       const attempts = (prefix) =>
         db
           .prepare("SELECT count(*) AS n FROM jobs WHERE started LIKE ?")
@@ -78,7 +95,7 @@ export function growth(db, library, options = {}) {
           place;
         const questions = prompts(name, category);
         const raw = await render(
-          "A landscape game photograph of a " +
+          "A wide game photograph with key landmarks framed in the central horizontal two thirds, depicting a " +
             name +
             ", " +
             choose([
@@ -91,7 +108,7 @@ export function growth(db, library, options = {}) {
         );
         const image = sharp(raw, { limitInputPixels: 16000000 });
         const { width, height } = await image.metadata();
-        if (width < 720 || height < 480 || Math.abs(width / height - 1.5) > 0.1)
+        if (width < 720 || height < 480 || width < height || width > height * 2)
           throw Error("Invalid dimensions");
         const bytes = await image
           .resize(960, 640)
@@ -108,6 +125,11 @@ export function growth(db, library, options = {}) {
         library.push(questions);
         db.prepare("UPDATE jobs SET state='done' WHERE id=?").run(job.id);
       } catch (e) {
+        if (e.quota) {
+          db.prepare("INSERT OR IGNORE INTO pauses VALUES(?)").run(date);
+          db.prepare("UPDATE jobs SET state='queued' WHERE id=?").run(job.id);
+          return;
+        }
         db.prepare("UPDATE jobs SET state='failed' WHERE id=?").run(job.id);
         console.warn("Twinly skipped image job", job.id, e.message);
       }
