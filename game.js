@@ -8,32 +8,7 @@ export const modes = [
 ];
 export const lengths = ["Quick Match", "Classic", "Deep Sync", "Endless"];
 export const counts = [5, 10, 20, 0];
-export const scenes = [
-  [
-    "You lost your friend. Where would you wait?",
-    "Where would you buy a snack?",
-    "Where would you take a photo?",
-    "Where would you leave a suitcase?",
-  ],
-  [
-    "Which seat would you pick?",
-    "Where would you sit on a first date?",
-    "Where would you hide from a zombie?",
-    "Where would you look for a lost wallet?",
-  ],
-  [
-    "Where would you build a shelter?",
-    "Where would you bury treasure?",
-    "Where would you land a boat?",
-    "Where would you watch the sunset?",
-  ],
-  [
-    "Where would you hide a secret letter?",
-    "Where would a cat take a nap?",
-    "Where would you keep your favourite possession?",
-    "Where would you put a new lamp?",
-  ],
-];
+import { scenes } from "./catalog.js";
 const questions = [
   scenes.flat(),
   [
@@ -75,19 +50,20 @@ const shuffle = (a) => {
   }
   return a;
 };
-export function deck(recent = []) {
+export function deck(recent = [], library = scenes) {
   const pools = questions.map((q) => shuffle(q.map((_, i) => i)));
-  pools[0] = shuffle([0, 1, 2, 3]).flatMap((k) =>
-    shuffle([0, 1, 2, 3])
-      .sort((a, b) => Number(recent.includes(a)) - Number(recent.includes(b)))
-      .map((i) => pools[0].filter((v) => Math.floor(v / 4) === i)[k]),
+  const ids = shuffle(library.map((_, i) => i)).filter(
+    (i) => !recent.includes(i),
   );
+  const fresh = ids.filter((i) => i >= 100 && i >= library.length - 5);
+  if (fresh.length) ids.unshift(...ids.splice(ids.indexOf(fresh[0]), 1));
+  pools[0] = ids.map((id) => id * 4 + Math.floor(Math.random() * 4));
   return Array.from({ length: 5 }, (_, k) =>
     shuffle([0, 1, 2, 3, 4, 5]).map((m) => {
       const i = pools[m][k];
       return {
         m,
-        q: questions[m][i],
+        q: m === 0 ? library[Math.floor(i / 4)][i % 4] : questions[m][i],
         scene: m === 0 ? Math.floor(i / 4) : null,
       };
     }),
