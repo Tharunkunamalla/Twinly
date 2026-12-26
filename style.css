@@ -353,7 +353,6 @@ header nav {
   gap: clamp(22px, 3vw, 52px);
 }
 .themeSwitch,
-.railHead button,
 .close {
   border-radius: 50%;
   width: 46px;
@@ -362,7 +361,6 @@ header nav {
   background: color-mix(in srgb, var(--surface) 38%, transparent);
 }
 .themeSwitch:hover,
-.railHead button:enabled:hover,
 .close:hover {
   background: var(--surface);
   transform: scale(1.05);
@@ -436,84 +434,6 @@ header .dark {
   to {
     translate: 0 4px;
   }
-}
-#games {
-  width: min(88%, 1420px);
-  overflow: visible;
-}
-.railHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  margin: 16px 0 30px;
-}
-.railHead h2 {
-  margin: 0;
-}
-.railHead .actions {
-  gap: 10px;
-}
-.rail {
-  display: flex;
-  gap: 22px;
-  overflow: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  scrollbar-color: var(--accent) var(--line);
-  scroll-behavior: smooth;
-  padding: 10px 0 32px;
-}
-.gameCard {
-  flex: 0 0 calc((100% - 66px) / 4);
-  min-width: 260px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: stretch;
-  gap: 0;
-  border-radius: 26px;
-  background: var(--surface);
-  overflow: hidden;
-  text-align: left;
-  scroll-snap-align: start;
-  box-shadow: 0 8px 15px var(--lift);
-  border: 1px solid var(--line);
-}
-.cover {
-  overflow: hidden;
-  aspect-ratio: 1;
-  position: relative;
-}
-.cover div {
-  position: absolute;
-  width: 100%;
-  aspect-ratio: 1;
-  top: 0;
-  background: url(/art.webp) 0 0/400% 200%;
-  transition: transform 0.45s;
-  transform: scale(1.02);
-}
-.gameCard:hover .cover div {
-  transform: scale(1.1) rotate(3deg);
-}
-.gameCard:hover {
-  translate: 0 -6px;
-  border-color: var(--accent);
-}
-.cardText {
-  padding: 21px;
-}
-.cardText h3 {
-  font-size: clamp(23px, 1.8vw, 31px);
-  margin: 0 0 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.cardText p {
-  font-size: 16px;
-  font-weight: 450;
 }
 .trial.panel {
   margin: auto;
@@ -596,7 +516,7 @@ footer {
       transform: none;
     }
   }
-  :is(.railHead, .rail, #how .tiles, #daily, #faq) {
+  :is(#how .tiles, #daily, #faq) {
     animation: appear linear both;
     animation-timeline: view();
     animation-range: entry 0% entry 32%;
@@ -673,17 +593,6 @@ footer {
   }
   h2 {
     font-size: clamp(41px, 9vw, 62px);
-  }
-  .railHead .actions {
-    gap: 5px;
-  }
-  .railHead button {
-    width: 36px;
-    height: 36px;
-  }
-  .gameCard {
-    flex-basis: 81%;
-    min-width: 235px;
   }
   .panel {
     padding: 28px 18px;
