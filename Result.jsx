@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { storyCard } from "./story";
 import toast from "react-hot-toast";
-import { Download, Repeat, Share2 } from "lucide-react";
+import { Download, Repeat, Share2, Copy } from "lucide-react";
 import { Mascots } from "./Sky";
 import { icons } from "./Home";
 import { modes } from "./game";
@@ -24,29 +24,68 @@ export default function Result({ r, socket, copy }) {
     .map((name, m) => [name, average(played.filter((v) => v.m === m))])
     .filter((v) => Number.isFinite(v[1]));
   const names = r.names.join(" × ");
-  const [saving, setSaving] = useState(false);
-  async function download() {
-    setSaving(true);
-    try {
-      const blob = await storyCard({
-        names,
-        title,
-        total,
-        rows,
-        played: played.length,
-        rounds: r.round,
+  const [card, setCard] = useState(null);
+  const [attempt, retry] = useState(0);
+  const [sharing, setSharing] = useState(false);
+  const [fallback, showFallback] = useState(false);
+  // Prepare the file before the tap so native sharing keeps user activation.
+  useEffect(() => {
+    if (!played.length) return;
+    let active = true;
+    storyCard({
+      names,
+      title,
+      total,
+      rows,
+      played: played.length,
+      rounds: r.round,
+    })
+      .then((blob) => {
+        if (active)
+          setCard(new File([blob], "twinly-story.png", { type: "image/png" }));
+      })
+      .catch(() => {
+        if (active) setCard(false);
       });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.download = "twinly-story.png";
-      a.href = url;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    } catch {
-      toast.error("Could not save the card. Please try again.");
+    return () => {
+      active = false;
+    };
+  }, [r.match, attempt]);
+
+  async function share() {
+    const data = { files: [card] };
+    try {
+      if (!navigator.share || !navigator.canShare?.(data)) {
+        showFallback(true);
+        return;
+      }
+      setSharing(true);
+      await navigator.share(data);
+    } catch (error) {
+      if (error.name !== "AbortError") showFallback(true);
     } finally {
-      setSaving(false);
+      setSharing(false);
     }
+  }
+
+  async function copyImage() {
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({ "image/png": card }),
+      ]);
+      toast.success("Card copied. Paste it into a chat.");
+    } catch {
+      toast.error("Could not copy the image. Try Save card.");
+    }
+  }
+
+  function download() {
+    const url = URL.createObjectURL(card);
+    const a = document.createElement("a");
+    a.download = card.name;
+    a.href = url;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
   return (
     <div className="scoreSheet pop">
@@ -76,18 +115,53 @@ export default function Result({ r, socket, copy }) {
           {played.length} of {r.round} rounds scored
         </small>
         {r.ready[1 - r.me] && !r.ready[r.me] && <p>Ready for a rematch?</p>}
-        <button
-          className="btn primary"
-          disabled={r.ready[r.me]}
-          onClick={() => socket.emit("ready", r.round)}
-        >
-          <Repeat />
-          {r.ready[r.me] ? "Rematch requested" : "Rematch"}
-        </button>
+        <div className="scoreButtons">
+          {played.length > 0 &&
+            (card === false ? (
+              <button
+                className="btn primary"
+                onClick={() => {
+                  setCard(null);
+                  retry((n) => n + 1);
+                }}
+              >
+                Retry card
+              </button>
+            ) : (
+              <button
+                className="btn primary"
+                disabled={!card || sharing}
+                onClick={share}
+              >
+                <Share2 size={19} />
+                {sharing ? "Sharing…" : card ? "Share card" : "Preparing…"}
+              </button>
+            ))}
+          <button
+            className={played.length ? "btn outline" : "btn primary"}
+            disabled={r.ready[r.me]}
+            onClick={() => socket.emit("ready", r.round)}
+          >
+            <Repeat />
+            {r.ready[r.me] ? "Requested" : "Rematch"}
+          </button>
+        </div>
+        {fallback && (
+          <div className="shareHelp" role="status">
+            Image sharing is unavailable here. Save the card or try your phone’s
+            browser.
+            {navigator.clipboard?.write && window.ClipboardItem && (
+              <button onClick={copyImage}>
+                <Copy size={16} />
+                Copy image
+              </button>
+            )}
+          </div>
+        )}
         {played.length > 0 && (
           <div className="actions">
-            <button disabled={saving} onClick={download}>
-              <Download /> {saving ? "Saving…" : "Save card"}
+            <button disabled={!card} onClick={download}>
+              <Download /> Save card
             </button>
             <button
               onClick={() =>
@@ -102,7 +176,7 @@ export default function Result({ r, socket, copy }) {
                 )
               }
             >
-              <Share2 /> Copy result
+              <Copy /> Copy result
             </button>
           </div>
         )}
