@@ -107,3 +107,84 @@ test(
     assert.deepEqual(expired.answers[1], answer(restarted.challenge));
   },
 );
+test(
+  "online queues isolate games, clean up and enforce ten rounds",
+  { timeout: 12000 },
+  async (t) => {
+    const { deck, modes, valid } = await import("./game.js");
+    for (const m of modes.keys()) {
+      const cards = deck([], undefined, m);
+      assert.equal(cards.length, 10);
+      assert.ok(cards.every((c) => c.m === m && valid(c, answer(c))));
+    }
+    const dir = mkdtempSync(join(process.cwd(), "twinly-test-"));
+    process.env.TWINLY_DATA = dir;
+    process.env.TWINLY_AI = "disabled";
+    process.env.PORT = "0";
+    const { http, io: server, db } = await import("./server.js?online");
+    if (!http.listening) await once(http, "listening");
+    const url = "http://127.0.0.1:" + http.address().port;
+    const a = io(url),
+      b = io(url);
+    t.after(async () => {
+      a.disconnect();
+      b.disconnect();
+      await server.close();
+      db.close();
+      rmSync(dir, { recursive: true, force: true });
+    });
+    const next = async (s) => (await once(s, "state"))[0];
+    const search = (s, mode) => {
+      s.emit("enter", { mode, type: 0, recent: [] });
+      return next(s);
+    };
+    await Promise.all([once(a, "connect"), once(b, "connect")]);
+    const first = await search(a, 1);
+    assert.equal(first.phase, "search");
+    assert.equal(first.code, undefined);
+    assert.equal((await search(b, 2)).phase, "search");
+    b.emit("leave");
+    await once(b, "ended");
+    function presence(socket, predicate) {
+      return new Promise((resolve) => {
+        function receive(data) {
+          if (!predicate(data)) return;
+          socket.off("presence", receive);
+          resolve(data);
+        }
+        socket.on("presence", receive);
+      });
+    }
+    const active = presence(a, (p) => p.games[1].playing === 2);
+    let [current] = await Promise.all([next(a), search(b, 1)]);
+    const live = await active;
+    assert.equal(live.games[1].playing, 2);
+    assert.equal(live.games[2].waiting, 0);
+    assert.equal(current.limit, 10);
+    for (let i = 1; i <= 10; i++) {
+      assert.equal(current.challenge.m, 1);
+      a.emit("answer", 1, i, 0);
+      await next(a);
+      b.emit("answer", 1, i, 0);
+      current = await next(b);
+    }
+    assert.equal(current.phase, "result");
+    assert.equal(current.scores.length, 10);
+    a.emit("leave");
+    await once(b, "ended");
+    await search(a, 3);
+    const cleared = new Promise((resolve) =>
+      b.on("presence", (p) => {
+        if (p.online === 1 && p.games[3].waiting === 0) resolve();
+      }),
+    );
+    a.disconnect();
+    await cleared;
+    const host = presence(b, (p) => p.privatePlayers[2] === 1);
+    b.emit("enter", { name: "Host", type: 2, recent: [] });
+    const lobby = await next(b);
+    assert.equal(lobby.limit, 15);
+    assert.equal(await b.emitWithAck("roomLength", lobby.code), 15);
+    assert.equal((await host).privatePlayers[2], 1);
+  },
+);
