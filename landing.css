@@ -20,19 +20,6 @@
   --line: #ffffff40;
   color-scheme: dark;
 }
-.landing header,
-.heroFoot,
-.answerLine,
-.micro,
-.answerLine span {
-  display: flex;
-  align-items: center;
-}
-.heroFoot,
-.answerLine {
-  justify-content: space-between;
-}
-.micro,
 .landing section > label {
   font:
     700 12px/1.35 "Courier New",
@@ -40,16 +27,6 @@
   text-transform: uppercase;
   letter-spacing: 0.075em;
 }
-.eyebrow i,
-.windowChrome i {
-  width: 9px;
-  height: 9px;
-  background: var(--pop);
-  display: inline-block;
-  border-radius: 50%;
-  margin-right: 9px;
-}
-
 .landing header {
   position: sticky;
   top: 0;
@@ -132,187 +109,238 @@
   box-shadow: 0 4px 0 var(--text);
 }
 .showcase {
-  height: calc(218svh - var(--bar));
-  min-height: 1330px;
+  width: min(90%, 1440px, max(1060px, 165svh));
+  margin: auto;
+  display: grid;
+  grid-template-columns: 47% 51%;
+  justify-content: space-between;
+  align-content: center;
+  min-height: min(850px, calc(94svh - var(--bar)));
+  padding: clamp(44px, 6svh, 90px) 0;
 }
-.stickyGame {
-  position: sticky;
-  top: var(--bar);
-  height: calc(95svh - var(--bar));
-  min-height: 620px;
-  margin: 0 4vw;
-  --zoom: 1;
-  --shift: 0px;
-  --progress: 0;
-  --fade: 1;
-  --reveal: 0;
+.liveCount {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 650;
+  align-self: end;
+  margin-bottom: 22px;
 }
-.eyebrow {
-  position: absolute;
-  top: 4%;
-  opacity: var(--fade);
+.liveCount i {
+  width: 9px;
+  height: 9px;
+  background: var(--pop);
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px #ff782722;
+  margin-left: 5px;
 }
-.eyebrow i:first-child {
-  background: var(--accent);
-  margin-right: 4px;
+.showcase h1 {
+  font: 850 min(7.72vw, 124px, max(90px, 14svh))/0.96 var(--display);
+  letter-spacing: -0.055em;
+  word-spacing: 0.04em;
+  align-self: center;
 }
-.wordmark {
-  position: absolute;
-  top: 46%;
-  transform: translate(var(--shift), -50%) scale(var(--zoom))
-    scaleX(min(1.06, var(--stretch, 1)));
-  transform-origin: left center;
-  font-size: min(9.6vw, calc((100svh - 240px) * 0.26), 162px);
-  width: 7.35em;
-  pointer-events: none;
-}
-.wordmark h1 {
-  font: 400 1em/0.91 var(--block);
-  letter-spacing: -0.039em;
-  text-transform: uppercase;
-  margin: 0 0 0 -0.048em;
-}
-.wordmark h1 span {
-  display: block;
-  white-space: nowrap;
-  width: max-content;
-  transform-origin: left;
-  transform: scale(0.92, 1.085);
-}
-.wordmark h1 span:nth-child(2) {
-  margin-left: 1.36em;
-}
-.wordmark h1 span:last-child {
-  position: relative;
+.showcase em {
   color: var(--accent);
 }
-.wordmark svg {
-  position: absolute;
-  left: 1%;
-  bottom: -13%;
-  width: 97%;
-  color: var(--pop);
+.showcase em svg {
+  bottom: -4%;
 }
-.wordmark .friends {
+.heroActions {
+  align-self: start;
+}
+.heroActions p {
+  max-width: 22em;
+  color: var(--muted);
+  font-size: clamp(17px, 1.4vw, 22px);
+  margin: 32px 0 24px;
+}
+.heroActions .actions {
+  justify-content: start;
+  gap: 12px;
+}
+.heroActions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(15px, 1.2vw, 19px);
+  height: clamp(50px, 4vw, 64px);
+  padding: 0 clamp(16px, 2vw, 34px);
+  gap: 9px;
+}
+.heroActions .btn.primary:hover {
+  background: #5424d1;
+  color: white;
+}
+.heroActions .btn.outline {
+  background: transparent;
+  border: 1.5px solid var(--text);
+  color: var(--text);
+}
+.inviteLine {
+  margin-top: 18px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.inviteLine button {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.playground {
+  grid-area: 1/2/4/3;
+  align-self: center;
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 600/560;
+  background:
+    radial-gradient(#7145c333 1.2px, transparent 1.4px) center/21px 21px,
+    linear-gradient(142deg, #ede8ff, #d9cdff);
+  border-radius: 9%;
+  overflow: hidden;
+  container-type: inline-size;
+}
+[data-theme="dark"] .playground {
+  background:
+    radial-gradient(#b396ff40 1px, transparent 1.4px) center/21px 21px,
+    linear-gradient(142deg, #322451, #221a39);
+}
+.trail {
   position: absolute;
   inset: 0;
-  filter: drop-shadow(0 0.04em 0.03em #27163627);
+  width: 100%;
 }
-.wordmark .buddy {
-  width: 1.09em;
-  left: 6em;
-  top: -0.18em;
-  transform: rotate(calc(14deg - var(--progress) * 52deg));
+.playground .friends {
+  filter: drop-shadow(0 16px 10px #2e0b5426);
 }
-.wordmark .buddy1 {
-  left: 0;
-  top: 0.88em;
-  width: 0.96em;
-  transform: rotate(calc(-8deg + var(--progress) * 55deg));
+.playground .buddy {
+  left: 2%;
+  top: 9%;
+  width: 53%;
+  transform: rotate(6deg);
 }
-.wordmark .buddy canvas {
-  animation-duration: 4.6s;
+.playground .buddy1 {
+  left: 46%;
+  top: 33%;
+  width: 54%;
+  transform: rotate(-9deg);
 }
-.wordmark .buddy canvas {
+.playerTag {
+  position: absolute;
+  z-index: 2;
+  font-size: clamp(11px, 2.65cqw, 20px);
+  font-weight: 750;
+  line-height: 1;
+  border-radius: 2em;
+  padding: 0.65em 1.15em;
+  border: 2px solid white;
+  box-shadow: 0 3px 4px #33106022;
+}
+.playerTag svg {
+  position: absolute;
+  fill: inherit;
+  stroke: white;
+  width: 2.2em;
+  height: 2.2em;
+}
+.violet {
+  top: 23%;
+  left: 60%;
+  background: #6938ec;
+  fill: #6938ec;
+  color: white;
+  rotate: 6deg;
+}
+.violet svg {
+  right: 98%;
+  bottom: 66%;
+}
+.orange {
+  bottom: 16%;
+  right: 59%;
+  background: #ff752d;
+  fill: #ff752d;
+  color: #18111a;
+  rotate: -7deg;
+}
+.orange svg {
+  left: 98%;
+  bottom: 60%;
   scale: -1 1;
 }
-.heroFoot {
-  position: absolute;
-  bottom: 5%;
-  width: 100%;
-  gap: 3vw;
-  justify-content: flex-start;
+@media (max-width: 900px) {
+  .heroActions .btn {
+    padding: 0 13px;
+    font-size: 14px;
+    gap: 6px;
+  }
 }
-.heroFoot p {
-  color: var(--text);
-  font-size: clamp(16px, 1.22vw, 21px);
-  font-weight: 500;
-  line-height: 1.35;
+@media (max-width: 767px) {
+  .showcase {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 28px 0 34px;
+    min-height: 0;
+  }
+  .liveCount {
+    align-self: center;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+  .showcase h1 {
+    font-size: min(15vw, 8.4svh, 82px);
+    line-height: 0.93;
+  }
+  .playground {
+    width: min(100%, 450px, 50svh);
+    aspect-ratio: 1.6;
+    margin-top: 24px;
+    border-radius: 26px;
+  }
+  .playground .buddy {
+    width: 46%;
+    top: 2%;
+    left: 6%;
+  }
+  .playground .buddy1 {
+    width: 45%;
+    top: 21%;
+    left: 48%;
+  }
+  .trail {
+    top: -14%;
+  }
+  .violet {
+    top: 12%;
+  }
+  .orange {
+    bottom: 10%;
+  }
+  .heroActions {
+    align-self: center;
+  }
+  .heroActions p {
+    font-size: 16px;
+    margin: 19px auto;
+    max-width: 21em;
+  }
+  .heroActions .actions {
+    justify-content: center;
+    gap: 8px;
+  }
+  .inviteLine {
+    margin-top: 14px;
+    font-size: 14px;
+  }
 }
-.heroFoot .btn {
-  height: 56px;
-  padding: 0 25px;
-  font-size: 17px;
-}
-.scrollDown {
-  margin-left: auto;
-  gap: 8px;
-}
-.scrollDown svg {
-  animation: point 0.9s infinite alternate;
-}
-.windowChrome {
-  position: absolute;
-  inset: 4% 0 19%;
-  border: 2px solid var(--text);
-  opacity: var(--progress);
-  transform: scale(calc(1.14 - var(--progress) * 0.14));
-  box-shadow: 6px 7px var(--text);
-  background: var(--surface);
-  pointer-events: none;
-}
-.windowChrome .micro {
-  height: 42px;
-  border-bottom: 1px solid var(--line);
-  padding: 0 16px;
-}
-.windowChrome i {
-  background: none;
-  border: 1px solid var(--text);
-  margin-right: 5px;
-}
-.windowChrome i:nth-child(2) {
-  background: var(--pop);
-}
-.windowChrome i:nth-child(3) {
-  margin-right: 20px;
-  background: #8959ff;
-}
-.example {
-  position: absolute;
-  width: min(40%, 53svh);
-  right: 7%;
-  top: 45%;
-  transform: translateY(-50%) scale(calc(0.86 + var(--reveal) * 0.14));
-  opacity: var(--reveal);
-}
-.example .micro {
-  color: var(--accent);
-}
-.example h3 {
-  margin: 7px 0 14px;
-  font-size: clamp(22px, 2.2vw, 36px);
-}
-.station {
-  display: block;
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1.5;
-  border: 2px solid var(--text);
-  cursor: crosshair;
-}
-.station i {
-  position: absolute;
-  width: 23px;
-  height: 23px;
-  border: 3px solid white;
-  box-shadow: 0 0 8px #0006;
-  border-radius: 50%;
-  background: #6b32ff;
-  translate: -50% -50%;
-}
-.station i + i {
-  background: #f76913;
-  width: 18px;
-  height: 18px;
-}
-.answerLine {
-  font-size: 14px;
-  margin-top: 12px;
-  gap: 4px;
-}
-.answerLine span {
-  gap: 6px;
+@media (max-width: 359px) {
+  .heroActions .btn svg,
+  .landing header .dark svg {
+    display: none;
+  }
 }
 .landing section {
   scroll-margin-top: var(--bar);
@@ -582,24 +610,6 @@
   .landing .logo img {
     width: 40px;
   }
-  .wordmark {
-    font-size: min(10vw, 18svh);
-  }
-  .heroFoot .btn {
-    padding: 0 18px;
-    height: 48px;
-    font-size: 15px;
-  }
-  .heroFoot .actions {
-    gap: 10px;
-  }
-  .scrollDown {
-    font-size: 0;
-  }
-  .example {
-    width: min(44%, 50svh);
-    right: 4%;
-  }
   #how .tiles > div + div {
     border-left: 0;
     padding-left: 0;
@@ -638,68 +648,6 @@
   .landing header .flex {
     gap: 8px;
   }
-  .stickyGame {
-    height: calc(96svh - var(--bar));
-    min-height: 570px;
-  }
-  .showcase {
-    min-height: 1190px;
-  }
-  .wordmark {
-    top: 35%;
-    font-size: min(12.65vw, 13svh);
-    transform: translate(var(--shift), calc(-50% - var(--progress) * 20svh))
-      scale(var(--zoom));
-  }
-  .eyebrow {
-    font-size: 10px;
-    top: 7%;
-  }
-  .heroFoot {
-    bottom: 5%;
-    flex-direction: column;
-    text-align: center;
-    gap: 18px;
-  }
-  .heroFoot p {
-    font-size: 18px;
-  }
-  .heroFoot .btn {
-    font-size: 14px;
-    padding: 0 15px;
-    gap: 7px;
-  }
-  .heroFoot svg {
-    width: 18px;
-  }
-  .scrollDown {
-    display: none;
-  }
-  .windowChrome {
-    inset: 2% 0 29%;
-  }
-  .windowChrome .micro {
-    height: 30px;
-    font-size: 10px;
-  }
-  .example {
-    width: min(86%, 39svh);
-    right: 50%;
-    top: 43%;
-    transform: translate(50%, -50%);
-    text-align: center;
-  }
-  .example .micro {
-    font-size: 10px;
-  }
-  .example h3 {
-    font-size: 21px;
-    margin-bottom: 9px;
-  }
-  .answerLine {
-    font-size: 12px;
-    justify-content: center;
-  }
   .landing :is(#games, #how, #faq) {
     padding: 58px 0;
   }
@@ -712,108 +660,6 @@
   }
   .landing .railHead .actions {
     gap: 4px;
-  }
-}
-@media (max-height: 735px) and (min-width: 768px) {
-  .wordmark {
-    font-size: min(10vw, 135px);
-  }
-}
-@media (max-width: 767px) {
-  .wordmark {
-    top: calc(29% - var(--progress) * 16%);
-    transform: translate(var(--shift), -50%) scale(var(--zoom));
-    font-size: min(13.2vw, 10svh);
-    width: 6.4em;
-  }
-  .wordmark h1 span:nth-child(2) {
-    margin-left: 0.55em;
-  }
-  .wordmark h1 span {
-    transform: scale(0.916, 1.14);
-  }
-  .wordmark .friends {
-    top: calc(100% + 5svh);
-    height: min(39vw, 22svh);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: var(--fade);
-  }
-  .wordmark .buddy {
-    position: relative;
-    top: 0;
-    left: 0;
-    width: min(40vw, 23svh);
-    transform: rotate(-5deg);
-  }
-  .wordmark .buddy1 {
-    transform: rotate(5deg);
-  }
-  .wordmark .buddy canvas {
-    scale: 1;
-  }
-  .eyebrow {
-    top: 4%;
-  }
-  .heroFoot {
-    bottom: 5%;
-  }
-  .example {
-    top: 44%;
-  }
-}
-@media (max-width: 767px) and (min-aspect-ratio: 2/3) {
-  .wordmark {
-    left: 50%;
-    translate: -50% 0;
-  }
-  .wordmark .friends {
-    top: 103%;
-    height: 18svh;
-  }
-  .wordmark .buddy {
-    width: 18svh;
-  }
-}
-@media (prefers-reduced-motion: reduce) and (max-width: 767px) {
-  .wordmark .friends {
-    display: flex;
-    position: relative;
-    margin: 28px auto 0;
-  }
-  .stickyGame .wordmark {
-    translate: none;
-    left: auto;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .showcase {
-    height: auto;
-    min-height: 0;
-  }
-  .stickyGame {
-    position: relative;
-    top: auto;
-    height: auto;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 40px 0;
-    gap: 42px;
-  }
-  .stickyGame :is(.eyebrow, .wordmark, .heroFoot, .example) {
-    position: relative;
-    inset: auto;
-    transform: none;
-    opacity: 1;
-  }
-  .windowChrome {
-    display: none;
-  }
-  .example {
-    order: 3;
   }
 }
 @media (max-width: 767px) and (max-height: 700px) {
