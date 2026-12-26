@@ -17,14 +17,14 @@ export default function Round({ r, socket }) {
   const [a, set] = useState();
   const [start, time] = useState(null);
   useEffect(() => {
-    if (!answers) window.scrollTo({ top: 0, behavior: "instant" });
+    if (!answers && !r.trial) window.scrollTo({ top: 0, behavior: "instant" });
   }, [round]);
   const c = r.challenge;
   const visual = m !== 1 && m !== 2;
   const Icon = icons[m];
   const [left, tick] = useState(() => Math.ceil(r.remaining / 1000));
   useEffect(() => {
-    if (answers) return;
+    if (answers || r.trial) return;
     const update = () =>
       tick(Math.max(0, Math.ceil((r.until - performance.now()) / 1000)));
     update();
@@ -32,7 +32,7 @@ export default function Round({ r, socket }) {
     return () => clearInterval(id);
   }, [r.until, answers]);
   useEffect(() => {
-    if (answers) return;
+    if (answers || r.trial) return;
     const id = setInterval(() => {
       if (dirty.current) {
         socket.emit("draft", r.match, round, current.current);
@@ -48,7 +48,7 @@ export default function Round({ r, socket }) {
     dirty.current = true;
   }, [a]);
   useEffect(() => {
-    if (!answers && scene != null)
+    if (!r.trial && !answers && scene != null)
       localStorage.recent = JSON.stringify(
         [scene, ...JSON.parse(localStorage.recent || "[]")].slice(0, 25),
       );
@@ -61,10 +61,12 @@ export default function Round({ r, socket }) {
     <>
       <label className="flex justify-center gap-2 items-center">
         <Icon size={18} />
-        {modes[m]} · Round {round}
-        {limit ? " / " + limit : ""}
+        {modes[m]} ·{" "}
+        {r.trial
+          ? "Solo preview"
+          : "Round " + round + (limit ? " / " + limit : "")}
       </label>
-      {!answers && (
+      {!answers && !r.trial && (
         <div className="mt-4" aria-label="Round time">
           {start === null ? (
             <>
@@ -180,7 +182,9 @@ export default function Round({ r, socket }) {
             {round === limit ? "Lock in" : "Lock in & next"} <ArrowRight />
           </button>
           <small>
-            Valid answers save at time’s up. Empty rounds are skipped.
+            {r.trial
+              ? "Compare your pick with a sample answer."
+              : "Valid answers save at time’s up. Empty rounds are skipped."}
           </small>
           {!limit && (
             <button className="mt-4" onClick={() => socket.emit("finish")}>
