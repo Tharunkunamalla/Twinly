@@ -173,7 +173,7 @@ export function Board({ c, a, set, answers, me }) {
         )}
         {k === "path" && (
           <>
-            {rocks.map(([x, y, r]) => (
+            {(c.rocks ?? rocks).map(([x, y, r]) => (
               <g key={x}>
                 <circle cx={x} cy={y} r={r} fill="#66587f" />
                 <circle cx={x - 6} cy={y - 9} r={r - 12} fill="#9688ad" />
@@ -303,7 +303,9 @@ export function Board({ c, a, set, answers, me }) {
               key={i}
               points={k === "maze" ? routes[v].join(" ") : points(v)}
               fill="none"
-              stroke={k === "path" && !clearPath(v) ? "#c11e38" : color}
+              stroke={
+                k === "path" && !clearPath(v, c.rocks) ? "#c11e38" : color
+              }
               strokeWidth={answers && !i ? 10 : 6}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -332,7 +334,7 @@ export function Board({ c, a, set, answers, me }) {
             </div>
           )}
           <small>
-            {k === "path" && a && !clearPath(a)
+            {k === "path" && a && !clearPath(a, c.rocks)
               ? "Rock hit! Draw a new route from A."
               : layout && a?.length === 3
                 ? "Keep the three items apart. Drag to adjust."
