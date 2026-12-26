@@ -1,3 +1,4 @@
+import { Theme, Mascots } from "./Sky";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { io } from "socket.io-client";
@@ -83,6 +84,9 @@ function App() {
     <div className="app">
       <header>
         <Logo />
+        <div className="ml-auto mr-4">
+          <Theme />
+        </div>
         <button onClick={() => (r ? socket.emit("leave") : reset())}>
           <X size={18} />
           {r ? "Leave room" : "Cancel"}
@@ -94,7 +98,7 @@ function App() {
       >
         {!r ? (
           <form onSubmit={enter}>
-            <img src="/duo.png" width="155" alt="" className="mx-auto" />
+            <Mascots compact />
             <h3>{page === "join" ? "Join a room" : "Create a room"}</h3>
             <label>
               Nickname
@@ -164,7 +168,7 @@ function App() {
           </form>
         ) : r.phase === "lobby" ? (
           <>
-            <img src="/duo.png" width="190" alt="" className="mx-auto" />
+            <Mascots compact />
             <h3>Waiting for a friend…</h3>
             <p>
               Share this code or invite link. The game starts when they join.
