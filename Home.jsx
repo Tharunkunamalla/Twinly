@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
   ArrowUpRight,
+  ArrowUp,
   ArrowRight,
   MapPin,
   Palette,
@@ -128,6 +129,80 @@ export function Logo() {
     </a>
   );
 }
+function Questions() {
+  // The sizing layer reserves the closed rows plus the tallest answer at this width.
+  return (
+    <div className="faqStack">
+      {[false, true].map((sizing) => (
+        <div
+          key={String(sizing)}
+          className={sizing ? "faqSize" : "faqList"}
+          aria-hidden={sizing}
+        >
+          {faq.map(([q, a], i) => (
+            <details
+              key={q}
+              name={sizing ? undefined : "questions"}
+              open={!sizing && i === 0}
+            >
+              <summary>
+                {q}
+                <Plus aria-hidden="true" size={18} />
+              </summary>
+              {!sizing && <p>{a}</p>}
+            </details>
+          ))}
+          {sizing && (
+            <div>
+              {faq.map(([q, a]) => (
+                <p key={q}>{a}</p>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+function Footer({ open }) {
+  return (
+    <footer>
+      <div className="footerGrid">
+        <div className="footerBrand">
+          <Logo />
+          <p>
+            Two minds. One game.
+            <br />
+            In sync<span>?</span>
+          </p>
+        </div>
+        <div className="footerLinks">
+          <h3>Play</h3>
+          <a href="#games">Play online</a>
+          <button onClick={() => open("create")}>Create room</button>
+          <button onClick={() => open("join")}>Join room</button>
+        </div>
+        <div className="footerLinks">
+          <h3>Explore</h3>
+          <a href="#how">How it works</a>
+          <a href="#daily">Daily challenge</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div className="footerArt" aria-hidden="true">
+          <Sparkles />
+          <Mascots compact />
+          <Sparkles />
+        </div>
+      </div>
+      <div className="footerBase">
+        <span>© {new Date().getFullYear()} Twinly</span>
+        <a href="#top">
+          Back to top <ArrowUp size={17} />
+        </a>
+      </div>
+    </footer>
+  );
+}
 export default function Home({ open, search, presence }) {
   const [menu, toggle] = useState(false);
   const [active, setActive] = useState("top");
@@ -219,22 +294,9 @@ export default function Home({ open, search, presence }) {
             <br /> questions<span>.</span>
           </h2>
         </div>
-        <div className="faqList">
-          {faq.map(([q, a], i) => (
-            <details key={q} name="questions" open={i === 0}>
-              <summary>
-                {q}
-                <Plus aria-hidden="true" size={18} />
-              </summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </div>
+        <Questions />
       </section>
-      <footer>
-        <Logo />
-        <a href="#top">Back to top ↑</a>
-      </footer>
+      <Footer open={open} />
     </div>
   );
 }
