@@ -1,0 +1,14 @@
+{
+  "name": "twinly-sync",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-01-01",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "LOBBY",
+        "class_name": "TwinlyLobby",
+        "script_name": "twinly-sync-lobby",
+      },
+    ],
+  },
+}
