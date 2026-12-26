@@ -23,10 +23,15 @@ import "./play.css";
 import Round, { History } from "./Round";
 import Result from "./Result";
 import { counts, modes } from "./game";
+// Share an anonymous presence ID across tabs, independent of room membership.
+const visitor = (localStorage.twinlyVisitor ||= Array.from(
+  crypto.getRandomValues(new Uint8Array(18)),
+  (n) => n.toString(16).padStart(2, "0"),
+).join(""));
 const socket =
   import.meta.env.VITE_CLOUDFLARE === "true"
-    ? edgeClient()
-    : io({ autoConnect: false });
+    ? edgeClient(visitor)
+    : io({ autoConnect: false, auth: { visitor } });
 const invite = new URLSearchParams(location.search).get("room") || "";
 async function copy(value) {
   try {
