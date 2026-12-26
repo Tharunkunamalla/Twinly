@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Moon, Sun, MousePointer2 } from "lucide-react";
-import Orbit from "./Orbit";
+import { Moon, Sun } from "lucide-react";
+
 export function Theme() {
   const [dark, set] = useState(
     document.documentElement.dataset.theme === "dark",
@@ -91,57 +91,8 @@ export function Mascots({ compact = false }) {
       {[0, 1].map((i) => (
         <div key={i} className={"buddy buddy" + i}>
           <canvas />
-          {!compact && (
-            <span>
-              <MousePointer2 fill="currentColor" />
-              {i ? "Friend" : "You"}
-            </span>
-          )}
         </div>
       ))}
-    </div>
-  );
-}
-export default function Sky() {
-  const ref = useRef();
-  useEffect(() => {
-    const el = ref.current,
-      media = matchMedia("(prefers-reduced-motion: reduce)");
-    let frame;
-    function render() {
-      frame = null;
-      const amount = media.matches
-        ? 0
-        : Math.min(
-            el.offsetHeight,
-            Math.max(0, -el.getBoundingClientRect().top),
-          );
-      el.style.setProperty("--travel", amount + "px");
-      el.style.setProperty("--offset", amount + "px");
-      el.style.setProperty("--turn", amount * 0.04 + "deg");
-    }
-    function scroll() {
-      if (!frame) frame = requestAnimationFrame(render);
-    }
-    render();
-    window.addEventListener("scroll", scroll, { passive: true });
-    media.addEventListener("change", scroll);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", scroll);
-      media.removeEventListener("change", scroll);
-    };
-  }, []);
-  return (
-    <div ref={ref} className="skyStage" aria-hidden="true">
-      <div className="sky" />
-      <div className="dust" />
-      <div className="constellation">
-        <div className="ellipse" />
-        <div className="ellipse second" />
-        <Mascots />
-        <Orbit />
-      </div>
     </div>
   );
 }
