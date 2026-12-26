@@ -1,5 +1,7 @@
 import React from "react";
 import { Download, Repeat, Share2 } from "lucide-react";
+import { Mascots } from "./Sky";
+import { icons } from "./Home";
 import { modes } from "./game";
 const average = (s) =>
   Math.round(s.reduce((n, v) => n + v.value, 0) / s.length);
@@ -48,50 +50,64 @@ export default function Result({ r, socket, copy }) {
     a.click();
   }
   return (
-    <>
-      <label>{names}</label>
-      <strong>{total === null ? "—" : total + "%"}</strong>
-      <b>Mind Sync</b>
-      <h3>{title}</h3>
-      {rows.map(([n, s]) => (
-        <div key={n} className="flex justify-between my-2">
-          <span>{n}</span>
-          <b>{s}%</b>
-        </div>
-      ))}
-      <small>
-        {played.length} of {r.round} rounds scored
-      </small>
-      <button
-        className="btn primary"
-        disabled={r.ready[r.me]}
-        onClick={() => socket.emit("ready", r.round)}
-      >
-        <Repeat />
-        {r.ready[r.me] ? "Waiting…" : "Rematch"}
-      </button>
-      {played.length > 0 && (
-        <div className="actions">
-          <button onClick={download}>
-            <Download /> Save card
-          </button>
-          <button
-            onClick={() =>
-              copy(
-                names +
-                  " scored " +
-                  total +
-                  "% Mind Sync on Twinly! " +
-                  title +
-                  " " +
-                  location.origin,
-              )
-            }
-          >
-            <Share2 /> Copy result
-          </button>
-        </div>
-      )}
-    </>
+    <div className="scoreSheet pop">
+      <div className="scoreHero">
+        <Mascots compact />
+        <div className="scoreNames">{names}</div>
+        <strong>{total === null ? "—" : total + "%"}</strong>
+        <b>Mind Sync</b>
+        <h3>{title}</h3>
+      </div>
+      <div className="scoreBody">
+        <h3>Match results</h3>
+        {rows.map(([n, s]) => {
+          const Icon = icons[modes.indexOf(n)];
+          return (
+            <div key={n} className="scoreLine">
+              <Icon size={17} />
+              <span>{n}</span>
+              <div>
+                <i style={{ width: s + "%" }} />
+              </div>
+              <b>{s}%</b>
+            </div>
+          );
+        })}
+        <small>
+          {played.length} of {r.round} rounds scored
+        </small>
+        {r.ready[1 - r.me] && !r.ready[r.me] && <p>Ready for a rematch?</p>}
+        <button
+          className="btn primary"
+          disabled={r.ready[r.me]}
+          onClick={() => socket.emit("ready", r.round)}
+        >
+          <Repeat />
+          {r.ready[r.me] ? "Rematch requested" : "Rematch"}
+        </button>
+        {played.length > 0 && (
+          <div className="actions">
+            <button onClick={download}>
+              <Download /> Save card
+            </button>
+            <button
+              onClick={() =>
+                copy(
+                  names +
+                    " scored " +
+                    total +
+                    "% Mind Sync on Twinly! " +
+                    title +
+                    " " +
+                    location.origin,
+                )
+              }
+            >
+              <Share2 /> Copy result
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
