@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { scenes, sceneStyle } from "./catalog.js";
 import { ranks } from "./standings.js";
-import { growth } from "./growth.js";
+import { growth, configured, generate } from "./growth.js";
 import { deck } from "./game.js";
 import sharp from "sharp";
 import { readFile } from "node:fs/promises";
@@ -91,4 +91,46 @@ test("generation never blocks play, rejects duplicates and limits attempts", asy
   const restored = scenes.slice();
   growth(db, restored, { enabled: false });
   assert.deepEqual(restored, library);
+});
+test("Workers Free opt-in, square response and durable quota pause", async () => {
+  const env = {
+    TWINLY_AI: "cloudflare-free",
+    CLOUDFLARE_ACCOUNT_ID: "a".repeat(32),
+    CLOUDFLARE_API_TOKEN: "mock",
+  };
+  assert.equal(configured({ ...env, TWINLY_AI: "1" }), false);
+  assert.equal(configured({ ...env, CLOUDFLARE_API_TOKEN: "" }), false);
+  const square = await sharp("public/scenes.png")
+    .resize(1024, 1024)
+    .jpeg()
+    .toBuffer();
+  let calls = 0;
+  const request = async (url, init) => {
+    calls++;
+    assert.ok(url.endsWith("/ai/run/@cf/black-forest-labs/flux-1-schnell"));
+    assert.equal(JSON.parse(init.body).steps, 4);
+    assert.equal(init.headers.Authorization, "Bearer mock");
+    return calls === 1
+      ? Response.json({
+          success: true,
+          result: { image: square.toString("base64") },
+        })
+      : Response.json({ errors: [{ code: 3036 }] }, { status: 429 });
+  };
+  const db = new DatabaseSync(":memory:");
+  const library = scenes.slice();
+  const options = { enabled: true, render: (p) => generate(p, env, request) };
+  const q = growth(db, library, options);
+  for (let i = 0; i < 20; i++) q.complete();
+  await q.work();
+  assert.equal(library.length, 101);
+  const { width, height } = await sharp(q.image(100)).metadata();
+  assert.equal(width / height, 1.5);
+  await q.work();
+  await growth(db, scenes.slice(), options).work();
+  assert.equal(calls, 2);
+  assert.equal(
+    db.prepare("SELECT count(*) n FROM jobs WHERE state='queued'").get().n,
+    1,
+  );
 });
