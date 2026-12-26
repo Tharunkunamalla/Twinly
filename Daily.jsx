@@ -1,5 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Flame, Trophy } from "lucide-react";
+import {
+  Flame,
+  Trophy,
+  CalendarDays,
+  ChevronDown,
+  UserRound,
+} from "lucide-react";
 import { sceneStyle } from "./catalog";
 import toast from "react-hot-toast";
 export default function Daily() {
@@ -22,7 +28,7 @@ export default function Daily() {
       );
       if (!res.ok) throw Error();
       const d = await res.json();
-      if (answer) set(null);
+      if (answer || d.day !== data?.day) set(null);
       update(d);
     } catch {
       toast.error("Could not load the daily challenge. Refresh to retry.");
@@ -49,24 +55,57 @@ export default function Daily() {
   const pin = answer || pick;
   const peak = Math.max(1, ...(data.bins || []));
   return (
-    <section id="daily" className="text-center">
-      <label>DAILY CHALLENGE · SOLO</label>
-      <h3>{data.q}</h3>
-      <p>
-        {answer
-          ? "Today’s heatmap · " +
-            data.total +
-            (data.total === 1 ? " pick" : " picks")
-          : "Tap a spot to compare your choice with everyone playing today."}
-      </p>
-      <div
-        className="board relative mx-auto aspect-[3/2] max-w-xl overflow-hidden"
+    <section id="daily" aria-labelledby="dailyQuestion">
+      <div className="dailyPrompt">
+        <div className="dailyStamp">
+          <CalendarDays size={17} /> Daily challenge
+          <time>
+            {new Date(data.day * 86400000).toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+              timeZone: "UTC",
+            })}
+          </time>
+        </div>
+        <h3 id="dailyQuestion">{data.q}</h3>
+        <p>
+          {answer
+            ? "Your pin is purple. Warm spots show popular picks."
+            : "Tap the photo to place your pin. The closer you get to the crowd’s average, the higher you rank."}
+        </p>
+      </div>
+      <button
+        type="button"
+        aria-label={
+          answer
+            ? "Today’s heatmap"
+            : "Choose a spot. Use arrow keys to adjust your pin."
+        }
+        aria-disabled={!!answer || busy}
+        className="board relative aspect-[3/2] overflow-hidden"
+        onKeyDown={(e) => {
+          if (answer || busy) return;
+          const delta = {
+            ArrowLeft: [-1, 0],
+            ArrowRight: [1, 0],
+            ArrowUp: [0, -1],
+            ArrowDown: [0, 1],
+          }[e.key];
+          if (!delta) return;
+          e.preventDefault();
+          set(
+            (pick || [0.5, 0.5]).map((v, i) =>
+              Math.max(0, Math.min(1, v + delta[i] * 0.02)),
+            ),
+          );
+        }}
         style={{
           ...sceneStyle(scene),
           touchAction: "auto",
         }}
         onClick={(e) => {
-          if (answer) return;
+          if (answer || busy) return;
+          if (!e.detail) return set(pick || [0.5, 0.5]);
           const b = e.currentTarget.getBoundingClientRect();
           set([(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height]);
         }}
@@ -74,7 +113,7 @@ export default function Daily() {
         {answer &&
           data.bins.map((v, i) =>
             v ? (
-              <div
+              <span
                 key={i}
                 className="absolute rounded-full"
                 style={{
@@ -91,72 +130,68 @@ export default function Daily() {
             ) : null,
           )}
         {pin && (
-          <div
+          <span
             className="absolute size-5 rounded-full bg-violet-600 border-4 border-white -translate-1/2"
             style={{ left: pin[0] * 100 + "%", top: pin[1] * 100 + "%" }}
           />
         )}
-      </div>
-      {answer ? (
-        <div className="max-w-xl mx-auto">
-          <p className="mt-4">
-            Your pin is purple. Warm spots show popular picks.
-          </p>
-          <div className="mt-6 rounded-3xl border border-violet-200 p-6 text-left">
-            <label className="flex items-center gap-2">
-              <Trophy size={20} /> TODAY’S TOP 10
-            </label>
-            <h3>
+      </button>
+      <div className="dailyControls">
+        {answer ? (
+          <>
+            <div role="status" className="dailyScore">
               {data.total < 2
-                ? "You’re first here!"
+                ? "First pin today!"
                 : "#" + data.me.rank + " · " + data.me.score + "% crowd sync"}
-            </h3>
+            </div>
             <p>
               {data.total < 2
-                ? "Scores appear when a second player joins."
-                : "Closer to the average pin means a higher score. Rankings update as people play."}
+                ? "Scores appear with the next pick."
+                : data.total + " picks today · Rankings update as people play."}
             </p>
-            {data.top.map((p, i) => (
-              <div
-                key={i}
-                className={
-                  "mt-2 flex gap-3 rounded-xl p-3 " +
-                  (p.you ? "bg-violet-100 text-violet-900" : "bg-zinc-50")
-                }
-              >
-                <b>{p.rank ? "#" + p.rank : "—"}</b>
-                <span className="flex-1 truncate">
-                  {p.name}
-                  {p.you ? " (you)" : ""}
-                </span>
-                <b>{p.score == null ? "Pending" : p.score + "%"}</b>
-              </div>
-            ))}
-          </div>
-          <small>One pick per browser · Resets at midnight UTC</small>
-        </div>
-      ) : (
-        <div className="mx-auto max-w-sm">
-          <input
-            aria-label="Leaderboard nickname"
-            maxLength={18}
-            value={name}
-            onChange={(e) => nick(e.target.value)}
-            placeholder="Public nickname (optional)"
-          />
-          <button
-            className="btn primary mt-3"
-            disabled={!pick || busy}
-            onClick={() => load(pick)}
+            <details>
+              <summary>
+                <Trophy size={18} /> Today’s top 10 <ChevronDown size={16} />
+              </summary>
+              <ol>
+                {data.top.map((p, i) => (
+                  <li key={i} className={p.you ? "myRank" : ""}>
+                    <b>{p.rank ? "#" + p.rank : "—"}</b>
+                    <span className="flex-1 truncate">
+                      {p.name}
+                      {p.you ? " (you)" : ""}
+                    </span>
+                    <b>{p.score == null ? "Pending" : p.score + "%"}</b>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          </>
+        ) : (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (pick && !busy) load(pick);
+            }}
           >
-            <Flame /> {busy ? "Saving…" : "Reveal heatmap"}
-          </button>
-          <small>
-            One pick per day. Aim for the crowd’s average spot to top the
-            leaderboard. Your nickname will be public.
-          </small>
-        </div>
-      )}
+            <div className="dailyName">
+              <UserRound size={17} />
+              <input
+                aria-label="Public nickname (optional)"
+                maxLength={18}
+                value={name}
+                onChange={(e) => nick(e.target.value)}
+                placeholder="Public nickname (optional)"
+              />
+            </div>
+            <button className="btn primary" disabled={!pick || busy}>
+              <Flame size={19} />
+              {busy ? "Saving…" : "Reveal heatmap"}
+            </button>
+          </form>
+        )}
+        <small>One pick per day · Resets at midnight UTC</small>
+      </div>
     </section>
   );
 }
