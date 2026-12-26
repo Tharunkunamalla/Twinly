@@ -33,11 +33,11 @@ const descriptions = [
 const faq = [
   [
     "Who can I play with?",
-    "Invite a friend, partner or family member. Each of you needs a browser and the same room link or code.",
+    "Pick a game to find a stranger automatically, or create a private room and share the link or code with a friend.",
   ],
   [
     "How long does a match take?",
-    "Choose 5, 10 or 20 rounds, or keep going in Endless. A quick game usually takes a couple of minutes.",
+    "Online matches last 10 rounds. Private rooms offer 5, 10, 15, 20 or endless rounds. A quick game usually takes a couple of minutes.",
   ],
   [
     "Can my friend see my answers?",
@@ -56,7 +56,7 @@ export function Logo() {
     </a>
   );
 }
-export default function Home({ open }) {
+export default function Home({ open, search, presence }) {
   const [menu, toggle] = useState(false);
   const [active, setActive] = useState("top");
   useEffect(() => {
@@ -113,8 +113,11 @@ export default function Home({ open }) {
           <button className="joinTop" onClick={() => open("join")}>
             Join room
           </button>
-          <button className="btn dark" onClick={() => open("create")}>
-            Play now <ArrowUpRight size={19} />
+          <button
+            className="btn dark"
+            onClick={() => document.getElementById("games").scrollIntoView()}
+          >
+            Play online <ArrowUpRight size={19} />
           </button>
           <button
             className="md:hidden"
@@ -126,21 +129,21 @@ export default function Home({ open }) {
           </button>
         </div>
       </header>
-      <Showcase open={open} />
-      <Arcade open={open} descriptions={descriptions} />
+      <Showcase open={open} presence={presence} />
+      <Arcade {...{ open, search, presence }} descriptions={descriptions} />
       <div className="black">
         <section id="how">
           <label>02 / HOW IT WORKS</label>
           <h2>How it works.</h2>
           <div className="tiles">
             {[
-              "Pick a length and send your private link to one other player.",
+              "Pick a game to find someone online, or invite a friend with a private room link.",
               "Play timed challenges independently. Lock in to move straight to the next one.",
               "Reveal each match, share your final score or run it back.",
             ].map((s, i) => (
               <div key={s}>
                 <span className="stepNum">0{i + 1}</span>
-                <h3>{["Invite", "Decide", "Compare"][i]}</h3>
+                <h3>{["Match", "Decide", "Compare"][i]}</h3>
                 <p>{s}</p>
               </div>
             ))}
