@@ -8,7 +8,7 @@ Twinly is a two-player browser game about shared instincts. Choose a game, answe
 - **Private rooms** let the host choose 5, 10, 15, 20 or endless rounds. Share the invitation link or enter the six-character code under **Join room**. Both players use the host’s selection.
 - **Solo** on a game ticket opens a practice round with an example answer. The [daily challenge](#daily-leaderboard) compares one photo pick with the crowd.
 
-**Live counts** reflect browser connections on the same server. Each tab counts separately. Online includes visitors, while each public queue shows players waiting and playing separately. Private rooms hold two players and are excluded from public queue counts. Finished games drop out of the active counts.
+**Live counts** reflect browser connections on the same server. Tabs in the same browser profile share a random local presence ID and count once. Separate profiles, private sessions and devices can count separately. Online includes visitors, while each public queue shows players waiting and playing separately. Private rooms hold two players and are excluded from public queue counts. Finished games drop out of the active counts.
 
 Each player has a separate timer and moves forward immediately after locking in. A comparison appears only once both players finish that round. At expiry the server submits a valid saved draft or skips the round. Skipped rounds do not count toward Mind Sync.
 
@@ -25,7 +25,9 @@ Open http://localhost:3000 in two windows to play. For other devices, use a reac
 
 ## Cloudflare deployment
 
-Play at [twinly-sync.pages.dev](https://twinly-sync.pages.dev). Pages serves the Vite build. The /live and /daily functions forward to one SQLite-backed Durable Object. The object stores daily picks in SQLite and keeps active rooms in memory. Redeploying the lobby can disconnect players. This deployment uses the starter image library with background generation disabled.
+Play at [twinly-sync.pages.dev](https://twinly-sync.pages.dev). Pages serves the Vite build. The /live, /daily and /generated functions forward to one SQLite-backed Durable Object. The object stores daily picks in SQLite and keeps active rooms in memory. Redeploying the lobby can disconnect players. The lobby serves the starter library immediately. A Durable Object alarm starts after the first request and calls FLUX.2 Klein 4B through the AI binding hourly, up to 20 attempts per UTC day. Failed attempts count toward the limit. Quota errors pause generation until UTC midnight. Each saved image has four category-based questions. The lobby retains 500 generated images alongside the 100 starters, recycling the oldest generated slot while protecting the current daily scene. No API token is needed in Pages.
+
+Keep the account on Workers Free to prevent paid AI overages. The account-wide free allowance is shared. Remove the AI binding and redeploy the lobby before upgrading if you want to stop generation.
 
 This is a direct upload. Git pushes alone do not redeploy the site. With Wrangler 4 signed in and the local AI-only token excluded from Wrangler's environment, run these commands from the repository root in PowerShell after installing dependencies. Skip the first command for frontend-only releases.
 
@@ -53,7 +55,7 @@ Mind Sync averages scored rounds equally. Scores compare players with each other
 
 The seven atlases contain 100 starter images with four prompts each. Each player keeps the most recent 25 scene IDs locally. The deck avoids either player’s recent images and prioritizes fresh additions.
 
-## Cloudflare Workers Free setup
+## Optional Cloudflare setup for the Node server
 
 Use only a Workers Free account. On Workers Paid, other usage can exhaust the shared free allowance and cause charges. Twinly cannot verify billing with an inference token. Keep generation disabled if the plan is unknown or changes.
 
