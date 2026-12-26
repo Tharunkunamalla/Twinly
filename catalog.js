@@ -1,4 +1,11 @@
-export const settings = undefined.map((row) => row.split(", "));
+export const settings = [
+  "Paris street café, alpine train platform, Venetian canal bridge, Japanese temple garden, open air flower market, London park fountain, New York subway platform, Indian palace courtyard, airport check-in hall, Greek seaside village, city rooftop terrace, botanical greenhouse, harbour promenade, ancient Roman plaza, snowy town square, desert bazaar",
+  "forest campsite, rocky waterfall, tropical lagoon, mountain cabin, desert oasis, ice cave, jungle ruins, savannah waterhole, red rock canyon, lava field, shipwreck beach, snowy pine forest, mangrove swamp, riverside meadow, misty mountain pass, abandoned bunker",
+  "vintage library, chemistry classroom, artist studio, luxury hotel lobby, toy store, attic workshop, rustic kitchen, cozy bookshop, modern office, medieval banquet hall, recording studio, bowling alley, ballet studio, plant-filled sunroom, antique shop, gymnasium",
+  "enchanted mushroom village, crystal cavern, floating island castle, underwater palace, dragon treasure room, space station garden, fairy treehouse, moon base, wizard laboratory, glowing forest, giant clock tower, steampunk airship, candy kingdom, sky bridge, haunted mansion, alien desert",
+  "Ferris wheel fairground, water park, circus tent, neon arcade, dog playground, giant toy room, dinosaur museum, foam playground, colourful trampoline park, roller rink, maze garden, miniature golf course, carnival game stalls, indoor climbing gym, inflatable castle, aquarium tunnel",
+  "sunset vineyard, lakeside picnic, rose garden, beach wedding, candlelit restaurant, tulip farm, fairy light patio, lavender field, lantern festival, snowy chalet, cherry blossom walk, sunset sailboat deck, outdoor cinema, seaside lighthouse, jazz lounge, rooftop pool",
+].map((row) => row.split(", "));
 const groups = [
   [
     "Where would you wait for a lost friend",
