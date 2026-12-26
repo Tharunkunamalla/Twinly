@@ -124,11 +124,14 @@ test(
     const { http, io: server, db } = await import("./server.js?online");
     if (!http.listening) await once(http, "listening");
     const url = "http://127.0.0.1:" + http.address().port;
-    const a = io(url),
-      b = io(url);
+    const auth = { visitor: "a".repeat(36) };
+    const a = io(url, { auth }),
+      b = io(url),
+      tab = io(url, { auth });
     t.after(async () => {
       a.disconnect();
       b.disconnect();
+      tab.disconnect();
       await server.close();
       db.close();
       rmSync(dir, { recursive: true, force: true });
@@ -138,7 +141,11 @@ test(
       s.emit("enter", { mode, type: 0, recent: [] });
       return next(s);
     };
-    await Promise.all([once(a, "connect"), once(b, "connect")]);
+    await Promise.all([
+      once(a, "connect"),
+      once(b, "connect"),
+      once(tab, "connect"),
+    ]);
     const first = await search(a, 1);
     assert.equal(first.phase, "search");
     assert.equal(first.code, undefined);
@@ -158,6 +165,8 @@ test(
     const active = presence(a, (p) => p.games[1].playing === 2);
     let [current] = await Promise.all([next(a), search(b, 1)]);
     const live = await active;
+    assert.equal(live.online, 2);
+    tab.disconnect();
     assert.equal(live.games[1].playing, 2);
     assert.equal(live.games[2].waiting, 0);
     assert.equal(current.limit, 10);
