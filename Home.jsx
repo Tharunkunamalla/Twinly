@@ -15,11 +15,12 @@ import {
   Users,
   Menu,
   X,
-  Asterisk,
+  ChevronDown,
 } from "lucide-react";
-import Orbit from "./Orbit";
+import Sky, { Theme } from "./Sky";
+import Arcade from "./Arcade";
 import Daily from "./Daily";
-import { modes } from "./game";
+
 export const icons = [MapPin, Palette, Timer, Route, Pencil, Sofa, Pizza];
 const descriptions = [
   "Hide a bedroom key or choose a cinema seat from different angles. Closer pins score higher.",
@@ -59,122 +60,80 @@ export function Logo() {
 export default function Home({ open }) {
   const [menu, toggle] = useState(false);
   return (
-    <>
-      <header>
-        <Logo />
-        <nav className={menu ? "show" : ""} onClick={() => toggle(false)}>
-          <a href="#games">Games</a>
-          <a href="#how">How it works</a>
-          <a href="#daily">Daily</a>
-          <a href="#faq">FAQ</a>
-        </nav>
-        <div className="flex gap-3">
-          <button className="btn dark" onClick={() => open("create")}>
-            Play now <ArrowUpRight size={19} />
-          </button>
-          <button
-            className="md:hidden"
-            aria-label="Toggle menu"
-            onClick={() => toggle(!menu)}
-          >
-            {menu ? <X /> : <Menu />}
-          </button>
-        </div>
-      </header>
-      <main className="hero">
-        <Orbit />
-        {[0, 1].map((i) => (
-          <div key={i} className={"pet p" + i}>
-            <div className="fur" />
-            <svg
-              viewBox="0 0 80 70"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="6"
-              strokeLinecap="round"
+    <div className="landing">
+      <div className="intro">
+        <Sky />
+        <header>
+          <Logo />
+          <nav className={menu ? "show" : ""} onClick={() => toggle(false)}>
+            <a href="#games">Games</a>
+            <a href="#how">How it works</a>
+            <a href="#daily">Daily</a>
+            <a href="#faq">FAQ</a>
+          </nav>
+          <div className="flex items-center gap-3">
+            <Theme />
+            <button className="btn dark" onClick={() => open("create")}>
+              Play now <ArrowUpRight size={19} />
+            </button>
+            <button
+              className="md:hidden"
+              aria-label="Toggle menu"
+              onClick={() => toggle(!menu)}
             >
-              <path d="M10 53l24 3M22 18l23 18M62 6l2 19" />
-            </svg>
-          </div>
-        ))}
-        <div className="relative copy">
-          <span className="pill">
-            <Users size={17} /> A two-player game
-          </span>
-          <h1>
-            How in sync
-            <br />
-            are{" "}
-            <em>
-              you?
-              <svg viewBox="0 0 300 31">
-                <path
-                  d="M5 24 Q115 -5 294 13 Q145 10 39 28"
-                  stroke="currentColor"
-                  fill="none"
-                  strokeWidth="7"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </em>
-          </h1>
-          <p>
-            Two people. Seven mini-games. No talking.
-            <br />
-            Find out how alike you really think.
-          </p>
-          <div className="actions">
-            <button className="btn primary" onClick={() => open("create")}>
-              <Gamepad2 /> Create room <ArrowRight size={20} />
-            </button>
-            <button className="btn outline" onClick={() => open("join")}>
-              <Link2 size={21} /> Join room
+              {menu ? <X /> : <Menu />}
             </button>
           </div>
-          <small>
-            Free to play <b>•</b> No sign-up needed
-          </small>
-        </div>
-      </main>
-      <div className="strip">
-        <div>
-          {[...modes, ...modes, ...modes].map((s, i) => {
-            const Icon = icons[i % modes.length];
-            return (
-              <span key={i}>
-                <Icon />
-                {s}
-                <Asterisk />
-              </span>
-            );
-          })}
-        </div>
+        </header>
+        <main className="hero">
+          <div className="relative copy">
+            <span className="pill">
+              <Users size={17} /> Two-player game
+            </span>
+            <h1>
+              How in sync
+              <br />
+              are{" "}
+              <em>
+                you?
+                <svg viewBox="0 0 300 31">
+                  <path
+                    d="M5 24 Q115 -5 294 13 Q145 10 39 28"
+                    stroke="currentColor"
+                    fill="none"
+                    strokeWidth="7"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </em>
+            </h1>
+            <p>
+              Seven mini-games. Two minds. No hints.
+              <br />
+              Find out how alike you really think.
+            </p>
+            <div className="actions">
+              <button className="btn primary" onClick={() => open("create")}>
+                <Gamepad2 /> Create room <ArrowRight size={20} />
+              </button>
+              <button className="btn outline" onClick={() => open("join")}>
+                <Link2 size={21} /> Join room
+              </button>
+            </div>
+            <small>
+              Free to play <b>•</b> No sign-up needed
+            </small>
+          </div>
+        </main>
+        <a className="explore" href="#games">
+          Explore games <ChevronDown size={18} />
+        </a>
       </div>
-      <section id="games">
-        <label>01 / THE GAMES</label>
-        <h2>Seven ways to sync.</h2>
-        <div className="tiles">
-          {modes.map((s, i) => {
-            const Icon = icons[i];
-            return (
-              <article
-                key={s}
-                style={
-                  i === 6 ? { gridColumn: "1 / -1", background: "#ffe0b9" } : {}
-                }
-              >
-                <Icon size={38} />
-                <h3>{s}</h3>
-                <p>{descriptions[i]}</p>
-              </article>
-            );
-          })}
-        </div>
-      </section>
+      <Arcade open={open} descriptions={descriptions} />
       <div className="black">
         <section id="how">
           <label>02 / HOW IT WORKS</label>
-          <h2>Put your minds to the test.</h2>
+          <h2>From invite to reveal.</h2>
           <div className="tiles">
             {[
               "Pick a length and send your private link to one other player.",
@@ -212,6 +171,6 @@ export default function Home({ open }) {
         <Logo />
         <a href="#">Back to top ↑</a>
       </footer>
-    </>
+    </div>
   );
 }
