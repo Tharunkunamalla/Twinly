@@ -45,7 +45,7 @@ const samples = [
     ],
   ],
 ];
-function Trial({ m, open, close }) {
+function Trial({ m, search, close }) {
   const dialog = useRef();
   const [round, set] = useState(0);
   const [answer, lock] = useState();
@@ -100,8 +100,8 @@ function Trial({ m, open, close }) {
             >
               <RotateCcw size={17} /> Retry
             </button>
-            <button className="btn primary" onClick={() => open("create")}>
-              Create room <ArrowRight />
+            <button className="btn primary" onClick={() => search(m)}>
+              Play online <ArrowRight />
             </button>
           </div>
         )}
@@ -109,43 +109,61 @@ function Trial({ m, open, close }) {
     </dialog>
   );
 }
-export default function Arcade({ open, descriptions }) {
+export default function Arcade({ search, presence, descriptions }) {
+  function activity(i) {
+    const g = presence?.games[i];
+    return g
+      ? g.waiting + " waiting · " + g.playing + " playing"
+      : "Connecting…";
+  }
   const [trial, select] = useState(null);
   return (
     <section id="games" aria-labelledby="games-title">
       <div className="ticketGrid">
         <div className="ticketIntro">
           <label>01 / THE GAMES</label>
-          <h2 id="games-title">Try a game.</h2>
-          <p>Pick a solo preview to see how scoring works.</p>
+          <h2 id="games-title">Play online.</h2>
+          <p>
+            {presence?.online ?? "…"} online · Pick a game for 10 rounds with a
+            stranger.
+          </p>
+          <button className="mix" onClick={() => search(-1)}>
+            Mixed games <ArrowRight size={16} /> <small>{activity(-1)}</small>
+          </button>
         </div>
         {modes.map((name, i) => (
-          <button
-            key={name}
-            className="ticket"
-            onClick={() => select(i)}
-            aria-label={"Try " + name}
-          >
-            <span
-              className="ticketArt"
-              style={{
-                backgroundPosition:
-                  ((i % 4) * 100) / 3 + "% " + (i < 4 ? 0 : 100) + "%",
-              }}
-            />
-            <span className="ticketBody">
-              <b>{name}</b>
-              <span>{descriptions[i]}</span>
-            </span>
-            <span className="stub">
-              <span>0{i + 1}</span>
-              <Play size={16} fill="currentColor" />
-            </span>
-          </button>
+          <div key={name} className="ticket">
+            <button
+              className="matchGame"
+              onClick={() => search(i)}
+              aria-label={"Play " + name + " online"}
+            >
+              <span
+                className="ticketArt"
+                style={{
+                  backgroundPosition:
+                    ((i % 4) * 100) / 3 + "% " + (i < 4 ? 0 : 100) + "%",
+                }}
+              />
+              <span className="ticketBody">
+                <b>{name}</b>
+                <span>{descriptions[i]}</span>
+                <small>{activity(i)}</small>
+              </span>
+            </button>
+            <button
+              className="stub"
+              aria-label={"Try " + name + " solo"}
+              onClick={() => select(i)}
+            >
+              <Play size={15} fill="currentColor" />
+              Solo
+            </button>
+          </div>
         ))}
       </div>
       {trial !== null && (
-        <Trial m={trial} open={open} close={() => select(null)} />
+        <Trial m={trial} search={search} close={() => select(null)} />
       )}
     </section>
   );
