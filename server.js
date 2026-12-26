@@ -6,27 +6,23 @@ import { deck, score, valid, counts } from "./game.js";
 const app = express(),
   http = createServer(app),
   io = new Server(http, { maxHttpBufferSize: 40000 });
-let daily;
-app.all("/daily", express.json({ limit: "1kb" }), (req, res) => {
-  const day = Math.floor(Date.now() / 86400000);
-  if (daily?.day !== day) daily = { day, total: 0, bins: Array(216).fill(0) };
-  if (req.method === "POST") {
-    const { answer, day: played } = req.body || {};
-    if (day !== played || !valid(0, answer)) return res.sendStatus(400);
-    if (!req.headers.cookie?.split("; ").includes("played=" + day)) {
-      const [x, y] = answer;
-      daily.bins[
-        Math.min(17, Math.floor(18 * x)) + 18 * Math.min(11, Math.floor(12 * y))
-      ]++;
-      daily.total++;
-      res.cookie("played", String(day), {
-        httpOnly: true,
-        sameSite: "strict",
-        maxAge: 86400000,
-      });
-    }
-  }
-  res.set("Cache-Control", "no-store").json(daily);
+import { DatabaseSync } from "node:sqlite";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { dailyHandler } from "./standings.js";
+import { growth } from "./growth.js";
+import { scenes } from "./catalog.js";
+const dir = process.env.TWINLY_DATA || ".cache";
+mkdirSync(dir, { recursive: true });
+const db = new DatabaseSync(join(dir, "twinly.sqlite"));
+db.exec("PRAGMA journal_mode=WAL");
+const library = scenes.slice();
+const queue = growth(db, library);
+app.use("/daily", express.json({ limit: "1kb" }), dailyHandler(db, library));
+app.get("/generated/:id.webp", (req, res) => {
+  const image = queue.image(Number(req.params.id));
+  if (!image) return res.sendStatus(404);
+  res.type("image/webp").send(Buffer.from(image));
 });
 if (process.argv.includes("--dev")) {
   const vite = await import("vite");
@@ -58,7 +54,11 @@ function send(r) {
   );
 }
 function next(r) {
-  if (!r.pool.length) r.pool = deck(r.players.flatMap((p) => p.recent));
+  if (!r.pool.length)
+    r.pool = deck(
+      r.players.flatMap((p) => p.recent),
+      library,
+    );
   r.challenge =
     r.round === 6
       ? {
@@ -70,6 +70,8 @@ function next(r) {
   r.phase = "play";
   r.round++;
   for (const p of r.players) {
+    if (r.challenge.scene != null)
+      p.recent = [r.challenge.scene, ...p.recent].slice(0, 25);
     delete p.answer;
     p.ready = false;
   }
@@ -116,7 +118,7 @@ io.on("connection", (socket) => {
     player = {
       socket,
       name: name.trim(),
-      recent: recent.slice(0, 2),
+      recent: recent.slice(0, 25).filter(Number.isInteger),
       ready: false,
       detach: () => {
         room = null;
@@ -164,6 +166,14 @@ io.on("connection", (socket) => {
   });
   function finish() {
     room.phase = "result";
+    if (room.round >= 5)
+      setImmediate(() => {
+        try {
+          queue.complete();
+        } catch (e) {
+          console.error(e.message);
+        }
+      });
     room.players.forEach((p) => (p.ready = false));
     send(room);
   }
