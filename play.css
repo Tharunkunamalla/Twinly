@@ -1,0 +1,681 @@
+.playPage {
+  min-height: 100svh;
+  padding-bottom: 44px;
+}
+.playPage header > button {
+  font-size: 14px;
+  padding: 10px 16px;
+  border-radius: 50px;
+  border: 1px solid var(--line);
+}
+.versus,
+.versus span,
+.queueStats,
+.modeLine,
+.timeChip,
+.boardTools,
+.exitRow,
+.roundHistory summary,
+.scoreLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.versus {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 14px;
+  font-weight: 700;
+  gap: 22px;
+}
+.versus span {
+  white-space: nowrap;
+  max-width: 19vw;
+  overflow: hidden;
+}
+.versus i {
+  background: #8447ff;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+.versus span + span i {
+  background: var(--pop);
+}
+.matchWrap {
+  width: min(94%, 1060px);
+  margin: clamp(28px, 7svh, 80px) auto 0;
+}
+.matchSearch,
+.liveRound,
+.scoreSheet,
+.finished {
+  border-radius: 30px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 15px 60px #21164109;
+}
+.matchSearch,
+.finished {
+  margin: auto;
+  text-align: center;
+  width: min(100%, 530px);
+  overflow: hidden;
+}
+.matchSearch {
+  margin-top: 4svh;
+}
+.radar {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  height: clamp(165px, 28svh, 260px);
+  background:
+    radial-gradient(#ffffff33 1px, transparent 1.2px) center/21px 21px,
+    linear-gradient(145deg, #4620bb, #8757ff);
+}
+.radar i {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid white;
+  animation: pingOut 3.6s linear infinite;
+}
+.radar i:nth-child(2) {
+  animation-delay: -1.2s;
+}
+.radar i:nth-child(3) {
+  animation-delay: -2.4s;
+}
+@keyframes pingOut {
+  from {
+    scale: 0.2;
+    opacity: 0.8;
+  }
+  to {
+    scale: 1.2;
+    opacity: 0;
+  }
+}
+.radar .miniDuo {
+  width: min(54%, 260px);
+  filter: drop-shadow(0 9px 8px #2f045a66);
+}
+.radar .buddy {
+  animation: meet 2.8s ease-in-out infinite;
+}
+.radar .buddy1 {
+  animation-direction: reverse;
+}
+@keyframes meet {
+  0%,
+  100% {
+    translate: -18% -6%;
+  }
+  50% {
+    translate: 0 6%;
+  }
+}
+.searchCopy,
+.finished {
+  padding: 32px;
+}
+.gameTag {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 750;
+}
+.matchSearch h1 {
+  font-size: clamp(29px, 5vw, 40px);
+  margin: 14px 0;
+}
+.matchSearch h1 i {
+  display: inline-block;
+  width: 0.16em;
+  height: 0.16em;
+  border-radius: 50%;
+  margin-left: 0.06em;
+  background: var(--pop);
+  animation: hop 1.1s infinite;
+}
+.matchSearch h1 i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.matchSearch h1 i:last-child {
+  animation-delay: 0.3s;
+}
+@keyframes hop {
+  0%,
+  60%,
+  100% {
+    translate: 0;
+  }
+  30% {
+    translate: 0 -0.22em;
+  }
+}
+.matchSearch p,
+.finished p,
+.scoreBody p,
+.reveal p,
+.roundHistory details p {
+  font-size: 16px;
+  color: var(--muted);
+}
+.queueStats {
+  justify-content: center;
+  font-size: 14px;
+  margin: 20px 0 24px;
+}
+.queueStats svg {
+  color: var(--accent);
+}
+.matchSearch .btn {
+  height: 46px;
+  font-size: 15px;
+}
+.liveRound {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  grid-template-rows: auto auto;
+  gap: 24px 4%;
+  padding: clamp(22px, 3vw, 42px);
+  align-items: center;
+}
+.roundIntro {
+  align-self: end;
+  min-width: 0;
+}
+.modeLine {
+  color: var(--accent);
+  font-size: 17px;
+}
+.modeLine b {
+  display: block;
+  font: 800 22px var(--display);
+  letter-spacing: -0.04em;
+}
+.modeLine div span {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+}
+.modeArt {
+  width: 54px;
+  aspect-ratio: 1;
+  border-radius: 15px;
+  background: url(/art.webp) 0 0/400% 200%;
+}
+.timeChip {
+  margin-left: auto;
+  background: color-mix(in srgb, var(--accent) 11%, var(--surface));
+  padding: 9px 12px;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: 750;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.urgent {
+  background: #ffe4ce;
+  color: #9b3100;
+}
+.clockTrack,
+.scoreLine > div {
+  height: 7px;
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+  overflow: hidden;
+  border-radius: 30px;
+}
+.clockTrack {
+  margin: 22px 0;
+}
+.clockTrack div,
+.scoreLine i {
+  display: block;
+  height: 100%;
+  border-radius: 30px;
+  background: var(--accent);
+  transition: width 0.4s;
+}
+.roundIntro h3 {
+  font-size: clamp(26px, 2.55vw, 37px);
+  margin: 0;
+  line-height: 1.08;
+  letter-spacing: -0.048em;
+}
+.roundActions {
+  align-self: start;
+  text-align: center;
+}
+.roundActions .btn,
+.scoreBody .btn {
+  height: 51px;
+  font-size: 17px;
+  width: 100%;
+  margin: 0;
+}
+.roundActions small,
+.gameSurface small,
+.scoreBody small {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 12px;
+  line-height: 1.35;
+}
+.gameSurface {
+  grid-area: 1/2/3/3;
+  min-width: 0;
+  text-align: center;
+}
+.gameSurface .board,
+.reveal .board {
+  margin: 0;
+  display: block;
+  aspect-ratio: 3/2;
+}
+.gameSurface .board {
+  box-shadow: inset 0 0 0 1px #24153116;
+}
+.surface-pizza .board {
+  background: repeating-linear-gradient(
+    45deg,
+    #ffead6,
+    #ffead6 20px,
+    #fff1e5 20px,
+    #fff1e5 40px
+  );
+}
+.surface-glass .board {
+  background: linear-gradient(#eadfff, #c1adff);
+}
+.surface-path .board {
+  background:
+    radial-gradient(#d8c9ae 1px, transparent 1.5px) center/16px 16px,
+    #fff1d9;
+}
+.surface-draw .board {
+  background: #f8f6ff;
+}
+.boardTools {
+  justify-content: space-between;
+  text-align: left;
+  margin-top: 12px;
+}
+.boardTools small {
+  margin: 0;
+}
+.boardTools button,
+.exitRow button {
+  border: 1px solid var(--line);
+  font-size: 14px;
+  padding: 7px 13px;
+  border-radius: 20px;
+  color: var(--accent);
+}
+.exitRow {
+  justify-content: center;
+  margin-top: 12px;
+}
+.exitRow [aria-pressed="true"] {
+  background: #6938ec;
+  color: white;
+}
+.choiceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pickOption {
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  flex-direction: column;
+  background: var(--base);
+  padding: 18px 6px;
+  font-size: 17px;
+  min-height: 128px;
+  overflow-wrap: anywhere;
+}
+.pickOption b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+  width: 38px;
+  height: 38px;
+  color: var(--accent);
+}
+.pickOption:hover,
+.pickOption[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.pickOption[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.pickOption[aria-pressed="true"] b {
+  background: #6938ec;
+  color: white;
+}
+.surface-shade .pickOption {
+  min-height: 0;
+  padding: 9px;
+  font-size: 14px;
+  gap: 4px;
+}
+.surface-time {
+  padding: 30px 0;
+  background:
+    radial-gradient(#ffffff55 1px, transparent 1px) center/18px 18px,
+    #dfd4ff;
+  border-radius: 24px;
+}
+.dial {
+  width: min(60%, 255px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  flex-direction: column;
+  background: #5828cf;
+  color: white;
+  font-size: 22px;
+  box-shadow:
+    0 8px 0 #371796,
+    0 0 0 14px #ffffff80;
+}
+.dial.running {
+  background: #ff802f;
+  color: #211634;
+  box-shadow:
+    0 8px 0 #bd4600,
+    0 0 0 14px #ffffff80;
+}
+.dial:active {
+  transform: translateY(4px);
+}
+
+.roundHistory {
+  width: 100%;
+  padding: 28px 0;
+}
+.roundHistory h3 {
+  font-size: 22px;
+  margin: 0 0 18px;
+}
+.roundHistory h3 span {
+  color: var(--accent);
+  margin-left: 7px;
+  font-size: 18px;
+}
+.roundHistory details {
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  margin-bottom: 8px;
+}
+.roundHistory summary {
+  font-size: 16px;
+  padding: 16px 0;
+}
+.roundHistory summary b {
+  margin-left: auto;
+  color: var(--accent);
+}
+.roundPreview {
+  max-width: 480px;
+  margin: auto;
+  text-align: center;
+  padding-bottom: 18px;
+}
+.roundPreview .modeLine {
+  justify-content: center;
+}
+.roundPreview .modeLine b,
+.roundPreview .modeLine div span {
+  display: inline;
+  font-size: 15px;
+  margin-right: 8px;
+}
+.roundPreview .roundIntro h3 {
+  margin: 18px auto;
+  font-size: 24px;
+}
+.roundPreview .roundActions {
+  margin-top: 18px;
+}
+.roundPreview .pickOption {
+  min-height: 0;
+  font-size: 15px;
+}
+.reveal strong {
+  font-size: 36px;
+  color: var(--accent);
+  margin: 14px 0;
+}
+.reveal .board {
+  margin: 14px auto;
+}
+.reveal > div:last-child {
+  margin-top: 14px;
+}
+.scoreSheet {
+  display: grid;
+  grid-template-columns: 43% 1fr;
+  gap: 4%;
+  padding: 14px;
+}
+.scoreHero {
+  background:
+    radial-gradient(#ffffff22 1px, transparent 1.5px) center/18px 18px,
+    linear-gradient(150deg, #7c49ff, #4922c8);
+  color: white;
+  border-radius: 21px;
+  text-align: center;
+  padding: 34px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.scoreHero .miniDuo {
+  margin: 0 0 22px;
+  width: 170px;
+}
+.scoreNames {
+  font-size: 17px;
+  font-weight: 650;
+}
+.scoreHero strong {
+  font-size: clamp(76px, 8vw, 116px);
+  color: white;
+  margin: 12px 0 6px;
+  letter-spacing: -0.08em;
+}
+.scoreHero > b {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 13px;
+}
+.scoreHero h3 {
+  background: #ff9e56;
+  color: #271338;
+  rotate: -3deg;
+  font-size: 21px;
+  padding: 10px 18px;
+  border-radius: 30px;
+  margin: 26px 0 6px;
+}
+.scoreBody {
+  padding: 24px 7% 24px 0;
+  align-self: center;
+}
+.scoreBody h3 {
+  margin: 0 0 20px;
+}
+.scoreLine {
+  margin: 13px 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.scoreLine svg {
+  color: var(--accent);
+}
+.scoreLine span {
+  width: 115px;
+}
+.scoreLine > div {
+  flex: 1;
+  height: 9px;
+}
+.scoreLine b {
+  width: 45px;
+  text-align: right;
+}
+.scoreLine i {
+  background: linear-gradient(90deg, #6938ec, #ae82ff);
+}
+.scoreBody .btn {
+  margin: 20px 0;
+}
+.scoreBody .actions button {
+  font-size: 15px;
+}
+.scoreBody .actions svg {
+  width: 18px;
+}
+@media (max-width: 800px) {
+  .playPage header {
+    position: relative;
+  }
+  .versus {
+    display: none;
+  }
+  .playPage header > button {
+    font-size: 13px;
+    padding: 8px 12px;
+  }
+  .matchWrap {
+    width: min(94%, 550px);
+    margin: 16px auto;
+  }
+  .liveRound {
+    grid-template-columns: 100%;
+    grid-template-rows: auto;
+    gap: 16px;
+    padding: 18px;
+    border-radius: 22px;
+  }
+  .liveRound .gameSurface {
+    grid-area: auto;
+  }
+  .modeLine b {
+    font-size: 19px;
+  }
+  .modeArt {
+    width: 45px;
+  }
+  .clockTrack {
+    margin: 14px 0;
+  }
+  .roundIntro h3 {
+    font-size: clamp(22px, 5.5vw, 29px);
+  }
+  .roundActions small,
+  .gameSurface small {
+    font-size: 13px;
+  }
+  .pickOption {
+    font-size: 15px;
+    min-height: 108px;
+  }
+  .surface-shade .pickOption {
+    padding: 6px;
+  }
+  .surface-shade .pickOption span {
+    height: 26px;
+  }
+  .scoreSheet {
+    display: block;
+    padding: 9px;
+  }
+  .scoreHero {
+    padding: 18px 10px;
+  }
+  .scoreHero .miniDuo {
+    width: 114px;
+    margin-bottom: 12px;
+  }
+  .scoreHero h3 {
+    font-size: 18px;
+    margin-top: 15px;
+  }
+  .scoreBody {
+    padding: 22px 10px 12px;
+  }
+  .scoreBody h3 {
+    font-size: 26px;
+  }
+  .scoreBody .actions {
+    gap: 10px;
+  }
+  .scoreBody .actions button {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .roundHistory summary {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .roundHistory details {
+    padding: 0 12px;
+  }
+  .searchCopy {
+    padding: 25px 14px;
+  }
+  .queueStats {
+    gap: 6px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .radar i,
+  .radar .buddy,
+  .matchSearch h1 i {
+    animation: none;
+  }
+  .radar i {
+    opacity: 0.25;
+  }
+}
+.placements {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.placements span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 1;
+  padding: 7px 0;
+  border-radius: 10px;
+  background: var(--base);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+.placements .placed {
+  background: #6938ec;
+  color: white;
+}
+.placements .nextItem {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent);
+}
