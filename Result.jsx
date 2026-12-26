@@ -1,4 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
+import { storyCard } from "./story";
+import toast from "react-hot-toast";
 import { Download, Repeat, Share2 } from "lucide-react";
 import { Mascots } from "./Sky";
 import { icons } from "./Home";
@@ -22,32 +24,29 @@ export default function Result({ r, socket, copy }) {
     .map((name, m) => [name, average(played.filter((v) => v.m === m))])
     .filter((v) => Number.isFinite(v[1]));
   const names = r.names.join(" × ");
-  function download() {
-    const c = document.createElement("canvas");
-    c.width = 900;
-    c.height = 1100;
-    const ctx = c.getContext("2d");
-    ctx.fillStyle = "#6937ed";
-    ctx.fillRect(0, 0, 900, 1100);
-    ctx.fillStyle = "white";
-    ctx.textAlign = "center";
-    const line = (s, y, size) => {
-      ctx.font = "bold " + size + 'px "DM Sans Variable", sans-serif';
-      ctx.fillText(s, 450, y, 790);
-    };
-    line("twinly", 100, 56);
-    line(names, 218, 48);
-    line(total + "%", 422, 195);
-    line("MIND SYNC", 487, 37);
-    line(title, 590, 52);
-    rows.forEach(([n, s], i) =>
-      line(n + "   ·   " + s + "%", 660 + i * 53, 34),
-    );
-    line("Just for fun", 1060, 24);
-    const a = document.createElement("a");
-    a.download = "twinly.png";
-    a.href = c.toDataURL();
-    a.click();
+  const [saving, setSaving] = useState(false);
+  async function download() {
+    setSaving(true);
+    try {
+      const blob = await storyCard({
+        names,
+        title,
+        total,
+        rows,
+        played: played.length,
+        rounds: r.round,
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.download = "twinly-story.png";
+      a.href = url;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch {
+      toast.error("Could not save the card. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   }
   return (
     <div className="scoreSheet pop">
@@ -87,8 +86,8 @@ export default function Result({ r, socket, copy }) {
         </button>
         {played.length > 0 && (
           <div className="actions">
-            <button onClick={download}>
-              <Download /> Save card
+            <button disabled={saving} onClick={download}>
+              <Download /> {saving ? "Saving…" : "Save card"}
             </button>
             <button
               onClick={() =>
