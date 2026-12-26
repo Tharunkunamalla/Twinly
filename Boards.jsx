@@ -32,6 +32,7 @@ function rim([x, y]) {
 export function Board({ c, a, set, answers, me }) {
   const { kind: k } = c,
     drag = useRef(null);
+  const grid = React.useId();
   const layout = k === "room" || k === "trees";
   const values = answers || [a];
   function update(e, down) {
@@ -80,18 +81,33 @@ export function Board({ c, a, set, answers, me }) {
                     ? "#e1edc1"
                     : k === "room"
                       ? "#ffebd5"
-                      : "#f2edff",
+                      : undefined,
               }
         }
         onPointerDown={(e) => update(e, true)}
         onPointerMove={(e) => update(e, false)}
         onLostPointerCapture={() => (drag.current = null)}
       >
+        {k === "draw" && (
+          <>
+            <defs>
+              <pattern
+                id={grid}
+                width="22"
+                height="22"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle cx="10" cy="10" r="1.6" fill="#c9bfee" />
+              </pattern>
+            </defs>
+            <rect width="600" height="400" fill={"url(#" + grid + ")"} />
+          </>
+        )}
         {layout && (
           <>
             <defs>
               <pattern
-                id="grid"
+                id={grid}
                 width={k === "room" ? 100 : 36}
                 height={k === "room" ? 30 : 36}
                 patternUnits="userSpaceOnUse"
@@ -106,7 +122,7 @@ export function Board({ c, a, set, answers, me }) {
             <rect
               width="600"
               height="400"
-              fill="url(#grid)"
+              fill={"url(#" + grid + ")"}
               stroke={k === "room" ? "#996342" : "#a0bf65"}
               strokeWidth="18"
             />
@@ -220,7 +236,7 @@ export function Board({ c, a, set, answers, me }) {
                 </text>
               </g>
             ))}
-            <circle cx="40" cy="200" r="14" fill="#fc69ab" />
+            <circle cx="40" cy="200" r="14" fill="#ff772a" />
           </>
         )}
         {k === "mirror" && (
@@ -235,7 +251,7 @@ export function Board({ c, a, set, answers, me }) {
               d="M300 190 C92 -90 24 146 188 215 C90 254 208 440 300 232Z"
               stroke="#32214e"
               strokeWidth="6"
-              fill="#f5b2e4"
+              fill="#ffbd7a"
             />
             <path
               d="M300 260V160L270 117 M300 160L330 117"
@@ -317,37 +333,50 @@ export function Board({ c, a, set, answers, me }) {
       {!answers && (
         <>
           {k === "maze" && (
-            <div className="flex justify-center gap-2">
+            <div className="exitRow">
               {["A", "B", "C"].map((s, i) => (
-                <button
-                  key={i}
-                  className={
-                    "rounded-xl p-3 " +
-                    (a === i ? "bg-violet-600 text-white" : "bg-violet-100")
-                  }
-                  aria-pressed={a === i}
-                  onClick={() => set(i)}
-                >
+                <button key={i} aria-pressed={a === i} onClick={() => set(i)}>
                   Exit {s}
                 </button>
               ))}
             </div>
           )}
-          <small>
-            {k === "path" && a && !clearPath(a, c.rocks)
-              ? "Rock hit! Draw a new route from A."
-              : layout && a?.length === 3
-                ? "Keep the three items apart. Drag to adjust."
-                : hints[k]}
-          </small>
-          {a != null && (
-            <button
-              className="mt-2 text-violet-700"
-              onClick={() => set(undefined)}
-            >
-              Clear
-            </button>
+          {layout && (
+            <div className="placements">
+              {["Sofa", "Table", "Chair"].map((name, i) => {
+                const Icon = k === "trees" ? TreeDeciduous : furniture[i];
+                return (
+                  <span
+                    key={i}
+                    className={
+                      i < (a?.length ?? 0)
+                        ? "placed"
+                        : i === (a?.length ?? 0)
+                          ? "nextItem"
+                          : ""
+                    }
+                  >
+                    <Icon size={16} />
+                    {k === "trees" ? "Tree " + (i + 1) : name}
+                  </span>
+                );
+              })}
+            </div>
           )}
+          <div className="boardTools">
+            <small>
+              {k === "path" && a && !clearPath(a, c.rocks)
+                ? "Rock hit! Draw a new route from A."
+                : layout && a?.length === 3
+                  ? "Keep the three items apart. Drag to adjust."
+                  : hints[k]}
+            </small>
+            {k !== "maze" && (
+              <button disabled={a == null} onClick={() => set(undefined)}>
+                Clear
+              </button>
+            )}
+          </div>
         </>
       )}
     </>
