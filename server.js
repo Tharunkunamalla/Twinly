@@ -2,7 +2,7 @@ import express from "express";
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
 import { Server } from "socket.io";
-import { deck, score, valid, counts } from "./game.js";
+import { deck, evaluate, valid, counts } from "./game.js";
 const app = express(),
   http = createServer(app),
   io = new Server(http, { maxHttpBufferSize: 40000 });
@@ -63,6 +63,7 @@ function next(r) {
     r.round === 6
       ? {
           m: 0,
+          kind: "seat",
           advanced: true,
           q: "Which seat would you choose for movie night?",
         }
@@ -133,7 +134,7 @@ io.on("connection", (socket) => {
       room?.phase !== "play" ||
       room.round !== round ||
       player.answer !== undefined ||
-      !valid(room.challenge.m, a)
+      !valid(room.challenge, a)
     )
       return;
     player.answer = a;
@@ -142,7 +143,7 @@ io.on("connection", (socket) => {
       const m = room.challenge.m;
       room.scores.push({
         m,
-        value: score(m, ...room.players.map((p) => p.answer)),
+        ...evaluate(room.challenge, ...room.players.map((p) => p.answer)),
       });
     }
     send(room);
