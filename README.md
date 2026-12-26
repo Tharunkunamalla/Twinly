@@ -15,13 +15,23 @@ Open http://localhost:3000 in two windows to play. For other devices, use a reac
 
 ## Production
 
-Run `npm run build`, then `npm start`. Serve the Node app behind HTTPS with WebSocket support. A static file host alone cannot run the rooms. Use a single process because rooms and the daily UTC heatmap live in memory. Restarting clears them. Leaving or disconnecting ends a room. Nicknames, recent scenes and daily picks stay in browser storage.
+Run `npm run build`, then `npm start`. Serve the Node app behind HTTPS with WebSocket support. A static file host alone cannot run the rooms. Run one Node process with persistent storage. Restarting ends active rooms. SQLite stores generated WebPs, job state and today’s anonymous browser IDs, picks and public nicknames. The default database directory is .cache. Set TWINLY_DATA to a persistent private directory outside the web root for production.
 
 ## Rounds
 
 Each shuffled cycle includes location, colour, timing, word, drawing and number prompts. Choose 5, 10, 20 or endless rounds. Round seven uses two camera views of the same cinema. Scoring compares normalized coordinates, RGB distance, elapsed time, trimmed case-insensitive words, nearest points along drawn paths or numeric distance. The final score averages all rounds for entertainment.
 
-Four local photographic scenes support 16 spatial prompts. No AI service, background generation, account system or persistent database is configured.
+## Scene library and optional growth
+
+The seven atlases contain 100 starter images with four prompts each. Each player keeps the most recent 25 scene IDs locally. The deck avoids either player’s recent images and prioritizes fresh additions.
+
+To enable paid image generation, configure OPENAI_API_KEY as a server secret and set TWINLY_AI=1, then restart. Never put the key in frontend code. TWINLY_MODEL defaults to gpt-image-2.6-flare. The worker sends only server-created scene descriptions. No player content goes to the provider.
+
+With generation enabled, every ten finished matches of at least five rounds enqueue one job. One worker checks the queue on startup, after enqueueing and every 30 seconds. Pending jobs are capped at 20. The daily cap is 20 attempts UTC and TWINLY_MONTHLY_ATTEMPTS defaults to 40. These count requests, including failures, and do not guarantee a dollar ceiling. Failed and interrupted requests are never retried automatically. The worker validates image dimensions, compresses to WebP, rejects duplicate output hashes and saves four category-based questions. A failed job cannot delay a match.
+
+## Daily leaderboard
+
+One pick per browser cookie per UTC day. All players see the same prompt. After submitting, players see the heatmap, their rank and the top ten. Once two picks exist, crowd sync is 100 times one minus the distance from the mean pin divided by the unit square diagonal, rounded to the nearest integer. Equal scores share rank. Results refresh every 20 seconds. Clearing cookies can bypass this casual limit.
 
 ## Checks
 
