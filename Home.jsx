@@ -10,10 +10,15 @@ import {
   Sofa,
   Pizza,
   Plus,
+  MousePointer2,
+  Star,
+  Heart,
+  Zap,
+  Sparkles,
   Menu,
   X,
 } from "lucide-react";
-import { Theme } from "./Sky";
+import { Theme, Mascots } from "./Sky";
 import Showcase from "./Showcase";
 import "@fontsource/archivo-black/latin-400.css";
 import "./landing.css";
@@ -32,6 +37,10 @@ const descriptions = [
 ];
 const faq = [
   [
+    "Do I need an account?",
+    "No. Pick a game to play online, or enter a nickname to create or join a private room.",
+  ],
+  [
     "Who can I play with?",
     "Pick a game to find a stranger automatically, or create a private room and share the link or code with a friend.",
   ],
@@ -44,10 +53,73 @@ const faq = [
     "Both answers appear once you’ve each finished that round. Keep playing at your own pace and review comparisons later.",
   ],
   [
+    "What happens if I run out of time?",
+    "Twinly submits your latest valid answer when the timer ends. If either player has no valid answer, that round is skipped and won’t affect your score.",
+  ],
+  [
     "What does our score mean?",
     "Each reveal explains the comparison. Mind Sync averages rounds with two valid answers. Two people can agree even if both miss the target. It’s a game for fun, not a psychological test.",
   ],
 ];
+function HowItWorks({ open }) {
+  return (
+    <section id="how" aria-labelledby="guideTitle">
+      <div className="guideHead">
+        <h2 id="guideTitle">
+          How it works<span>.</span>
+        </h2>
+        <button onClick={() => open("create")}>
+          Create room <ArrowRight size={18} />
+        </button>
+      </div>
+      <ol>
+        <li>
+          <div className="miniScene" aria-hidden="true">
+            <Mascots compact />
+          </div>
+          <h3>Find your player</h3>
+          <p>
+            Pick a game to match online or send a private room link to a friend.
+          </p>
+        </li>
+        <li>
+          <div className="miniScene picks" aria-hidden="true">
+            <i>
+              <Star />
+            </i>
+            <i>
+              <Zap />
+            </i>
+            <i>
+              <Heart />
+            </i>
+            <MousePointer2 />
+            <MousePointer2 />
+          </div>
+          <h3>Make your pick</h3>
+          <p>
+            Answer in secret before your timer runs out. Lock in and move on at
+            your own pace.
+          </p>
+        </li>
+        <li>
+          <div className="miniScene scoreSample" aria-hidden="true">
+            <div>
+              <b>87%</b> Mind Sync
+            </div>
+            <Sparkles />
+            <Sparkles />
+          </div>
+          <h3>See your sync</h3>
+          <p>
+            Compare each round once you’ve both answered. Share your final score
+            or play again.
+          </p>
+        </li>
+      </ol>
+    </section>
+  );
+}
 export function Logo() {
   return (
     <a className="logo" href="/">
@@ -62,11 +134,14 @@ export default function Home({ open, search, presence }) {
   useEffect(() => {
     const update = () =>
       setActive(
-        ["faq", "daily", "how", "games", "top"].find(
-          (id) =>
-            document.getElementById(id)?.getBoundingClientRect().top <=
-            innerHeight * 0.38,
-        ) || "top",
+        window.scrollY + innerHeight >=
+          document.documentElement.scrollHeight - 2
+          ? "faq"
+          : ["faq", "daily", "how", "games", "top"].find(
+              (id) =>
+                document.getElementById(id)?.getBoundingClientRect().top <=
+                innerHeight * 0.38,
+            ) || "top",
       );
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -131,41 +206,30 @@ export default function Home({ open, search, presence }) {
       </header>
       <Showcase open={open} presence={presence} />
       <Arcade {...{ open, search, presence }} descriptions={descriptions} />
-      <div className="black">
-        <section id="how">
-          <label>02 / HOW IT WORKS</label>
-          <h2>How it works.</h2>
-          <div className="tiles">
-            {[
-              "Pick a game to find someone online, or invite a friend with a private room link.",
-              "Play timed challenges independently. Lock in to move straight to the next one.",
-              "Reveal each match, share your final score or run it back.",
-            ].map((s, i) => (
-              <div key={s}>
-                <span className="stepNum">0{i + 1}</span>
-                <h3>{["Match", "Decide", "Compare"][i]}</h3>
-                <p>{s}</p>
-              </div>
-            ))}
-          </div>
-          <button className="btn primary mt-10" onClick={() => open("create")}>
-            Create room <ArrowRight />
-          </button>
-        </section>
-      </div>
+      <HowItWorks open={open} />
       <Daily />
-      <section id="faq">
-        <label>03 / FAQ</label>
-        <h2>Questions?</h2>
-        {faq.map(([q, a]) => (
-          <details key={q}>
-            <summary>
-              {q}
-              <Plus />
-            </summary>
-            <p>{a}</p>
-          </details>
-        ))}
+      <section id="faq" aria-labelledby="faqTitle">
+        <div className="faqIntro">
+          <div aria-hidden="true" className="bubbles">
+            <span>?</span>
+            <span>!</span>
+          </div>
+          <h2 id="faqTitle">
+            Common
+            <br /> questions<span>.</span>
+          </h2>
+        </div>
+        <div className="faqList">
+          {faq.map(([q, a], i) => (
+            <details key={q} name="questions" open={i === 0}>
+              <summary>
+                {q}
+                <Plus aria-hidden="true" size={18} />
+              </summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
       </section>
       <footer>
         <Logo />
