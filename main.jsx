@@ -7,7 +7,7 @@ import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 import Home, { Logo } from "./Home";
-import Round from "./Round";
+import Round, { History } from "./Round";
 import Result from "./Result";
 import { lengths, counts } from "./game";
 const socket = io({ autoConnect: false });
@@ -40,7 +40,16 @@ function App() {
   }
   useEffect(() => {
     socket.on("problem", (s) => toast.error(s));
-    socket.on("state", state);
+    socket.on("state", (next) =>
+      state((old) => ({
+        ...next,
+        until: performance.now() + next.remaining,
+        history: old?.match === next.match ? old.history : [],
+      })),
+    );
+    socket.on("comparison", (item) => {
+      state((old) => (old ? { ...old, history: [...old.history, item] } : old));
+    });
     socket.on("ended", (self) => {
       reset();
       if (!self) toast("Your friend left the room.");
@@ -171,9 +180,18 @@ function App() {
           </>
         ) : r.phase === "result" ? (
           <Result {...{ r, socket, copy }} />
+        ) : r.phase === "review" ? (
+          <>
+            <h3>Your rounds are complete</h3>
+            <p>
+              Explore the comparisons below. Your final score appears
+              automatically when both players finish.
+            </p>
+          </>
         ) : (
           <Round key={r.round} {...{ r, socket }} />
         )}
+        {r?.history?.length > 0 && <History r={r} />}
       </div>
     </div>
   );
