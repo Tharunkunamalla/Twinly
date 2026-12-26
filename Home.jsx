@@ -41,11 +41,11 @@ const faq = [
   ],
   [
     "Can my friend see my answers?",
-    "Only once you both lock in. You’ll see the two answers and a sync score together.",
+    "Both answers appear once you’ve each finished that round. Keep playing at your own pace and review comparisons later.",
   ],
   [
     "What does our score mean?",
-    "Each reveal explains the comparison. Mind Sync averages all rounds equally. Two people can agree even if both miss the target. It’s a game for fun, not a psychological test.",
+    "Each reveal explains the comparison. Mind Sync averages rounds with two valid answers. Two people can agree even if both miss the target. It’s a game for fun, not a psychological test.",
   ],
 ];
 export function Logo() {
@@ -178,7 +178,7 @@ export default function Home({ open }) {
           <div className="tiles">
             {[
               "Pick a length and send your private link to one other player.",
-              "Play the same prompts in secret. Lock in when you’re happy.",
+              "Play timed challenges independently. Lock in to move straight to the next one.",
               "Reveal each match, share your final score or run it back.",
             ].map((s, i) => (
               <div key={s}>
