@@ -3,6 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <script>
+      document.documentElement.dataset.theme =
+        localStorage.twinlyTheme === "light" ? "light" : "dark";
+    </script>
+    <link rel="preload" href="/sky.webp" as="image" />
     <title>Twinly — How in sync are you?</title>
     <link rel="icon" href="/twin.svg" />
   </head>
