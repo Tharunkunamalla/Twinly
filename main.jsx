@@ -90,8 +90,6 @@ function App() {
     });
   }
   const searching = page === "online" && (!r || r.phase === "search");
-  const players = (i) =>
-    presence ? presence.privatePlayers[i] + " active" : "…";
   function enter(e) {
     e.preventDefault();
     if (!socket.connected) return toast.error("Connecting… Try again shortly.");
@@ -170,8 +168,7 @@ function App() {
                 {hostLimit != null && (
                   <small className="block">
                     Host selected{" "}
-                    {hostLimit ? hostLimit + " rounds" : "Endless"} ·{" "}
-                    {players(counts.indexOf(hostLimit))}
+                    {hostLimit ? hostLimit + " rounds" : "Endless"}
                   </small>
                 )}
               </label>
@@ -193,7 +190,6 @@ function App() {
                     onClick={() => toggle(!dropdown)}
                   >
                     {counts[type] ? counts[type] + " rounds" : "Endless"}
-                    <span className="ml-auto text-sm">{players(type)}</span>
                     <ChevronDown />
                   </button>
                   {dropdown && (
@@ -208,7 +204,6 @@ function App() {
                           }}
                         >
                           {counts[i] ? counts[i] + " rounds" : "Endless"}
-                          <span className="ml-auto text-sm">{players(i)}</span>
                           {i === type && <Check />}
                         </button>
                       ))}
