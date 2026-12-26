@@ -1,16 +1,10 @@
-import { sceneStyle } from "./catalog";
-import React, { useState, useRef, useEffect } from "react";
+import { Board, ink as colors } from "./Boards";
+import { palette } from "./game";
+import React, { useState, useEffect } from "react";
 import { Check, ArrowRight, Timer } from "lucide-react";
 import { valid, modes } from "./game";
 import Cinema from "./Cinema";
 import { icons } from "./Home";
-const colors = ["#7641ff", "#f86620"];
-function point(e) {
-  const b = e.currentTarget.getBoundingClientRect();
-  return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height].map(
-    (n) => Math.max(0, Math.min(1, n)),
-  );
-}
 export default function Round({ r, socket }) {
   const {
     challenge: { m, q, scene },
@@ -22,9 +16,10 @@ export default function Round({ r, socket }) {
     locked,
     ready,
   } = r;
-  const [a, set] = useState(m === 1 ? "#a84cff" : undefined);
+  const [a, set] = useState();
   const [start, time] = useState(null);
-  const pen = useRef(false);
+  const c = r.challenge;
+  const visual = m !== 1 && m !== 2;
   const Icon = icons[m],
     waiting = locked[me] && !answers;
   useEffect(() => {
@@ -33,58 +28,9 @@ export default function Round({ r, socket }) {
         [scene, ...JSON.parse(localStorage.recent || "[]")].slice(0, 25),
       );
   }, [scene]);
-  const values = answers || [a];
   function board() {
-    if (r.challenge.advanced) return <Cinema {...{ me, answers, a, set }} />;
-    return (
-      <svg
-        className="board"
-        style={m === 0 ? sceneStyle(scene) : {}}
-        viewBox="0 0 600 400"
-        onPointerDown={(e) => {
-          if (locked[me]) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          pen.current = true;
-          set(m === 0 ? point(e) : [point(e)]);
-        }}
-        onLostPointerCapture={() => (pen.current = false)}
-        onPointerMove={(e) => {
-          if (m === 4 && pen.current && !locked[me]) {
-            const p = point(e);
-            set((old) => (old.length >= 500 ? old : [...old, p]));
-          }
-        }}
-      >
-        {values.map(
-          (v, i) =>
-            v &&
-            (m === 0 ? (
-              <circle
-                key={i}
-                cx={600 * v[0]}
-                cy={400 * v[1]}
-                fill={colors[answers ? i : me]}
-                r={answers && i ? 10 : 16}
-                stroke="white"
-                strokeWidth={3}
-              />
-            ) : (
-              <polyline
-                key={i}
-                points={v
-                  .map(([x, y]) => [x * 600, y * 400].join(","))
-                  .join(" ")}
-                fill="none"
-                stroke={colors[answers ? i : me]}
-                strokeWidth={6}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                opacity=".83"
-              />
-            )),
-        )}
-      </svg>
-    );
+    if (c.advanced) return <Cinema {...{ me, answers, a, set }} />;
+    return <Board {...{ c, a, set, answers, me }} />;
   }
   return (
     <>
@@ -97,23 +43,36 @@ export default function Round({ r, socket }) {
       {answers ? (
         <div className="pop">
           <strong>{r.scores.at(-1).value}% sync</strong>
-          {(m === 0 || m === 4) && board()}
+          <p>{r.scores.at(-1).detail}</p>
+          {visual && board()}
           <div className="flex justify-around gap-3">
             {names.map((n, i) => (
               <div key={i} className="min-w-0 wrap-anywhere">
                 <b style={{ color: colors[i] }}>{n}</b>
-                {m === 1 && (
+                {c.kind === "shade" && (
                   <div
-                    style={{ background: answers[i] }}
-                    className="h-12 rounded-xl"
+                    className="h-10 rounded-lg"
+                    style={{ background: palette[answers[i]] }}
                   />
                 )}
-                {m !== 0 && m !== 4 && (
-                  <h4>
-                    {answers[i]}
-                    {m === 2 ? "s" : ""}
-                  </h4>
-                )}
+                <h4>
+                  {m === 1
+                    ? c.options[answers[i]]
+                    : m === 2
+                      ? answers[i] + "s"
+                      : c.kind === "glass"
+                        ? Math.round(answers[i] * 100) + "%"
+                        : c.kind === "maze"
+                          ? "Exit " + ["A", "B", "C"][answers[i]]
+                          : c.kind === "center"
+                            ? Math.round(
+                                Math.hypot(
+                                  (answers[i][0] - 0.5) * 600,
+                                  (answers[i][1] - 0.5) * 400,
+                                ),
+                              ) + " units off centre"
+                            : ""}
+                </h4>
               </div>
             ))}
           </div>
@@ -137,28 +96,31 @@ export default function Round({ r, socket }) {
         <p className="py-12">Locked in! Waiting for {names[1 - me]}…</p>
       ) : (
         <>
-          {(m === 0 || m === 4) && (
-            <>
-              {board()}
-              <small>
-                {r.challenge.advanced
-                  ? ""
-                  : m === 0
-                    ? "Tap the scene to place your pin."
-                    : "Draw in one stroke. Start again to redraw."}
-              </small>
-            </>
-          )}
+          {visual && board()}
           {m === 1 && (
-            <>
-              <div className="h-28 rounded-2xl" style={{ background: a }} />
-              <input
-                type="color"
-                aria-label="Choose colour"
-                value={a}
-                onChange={(e) => set(e.target.value)}
-              />
-            </>
+            <div className="grid grid-cols-2 gap-3">
+              {c.options.map((label, i) => (
+                <button
+                  key={label}
+                  aria-pressed={a === i}
+                  className={
+                    "flex-col rounded-2xl border-2 p-3 " +
+                    (a === i
+                      ? "border-violet-600 bg-violet-100"
+                      : "border-zinc-200")
+                  }
+                  onClick={() => set(i)}
+                >
+                  {c.kind === "shade" && (
+                    <span
+                      className="h-9 w-full rounded-lg"
+                      style={{ background: palette[i] }}
+                    />
+                  )}
+                  {label}
+                </button>
+              ))}
+            </div>
           )}
           {m === 2 && (
             <button
@@ -181,20 +143,9 @@ export default function Round({ r, socket }) {
                   : "Start"}
             </button>
           )}
-          {(m === 3 || m === 5) && (
-            <input
-              autoFocus
-              type={m === 3 ? "text" : "number"}
-              placeholder={m === 3 ? "Your answer" : "1 – 100"}
-              maxLength={48}
-              onChange={(e) =>
-                set(m === 3 ? e.target.value : Number(e.target.value))
-              }
-            />
-          )}
           <button
             className="btn primary"
-            disabled={!valid(m, a)}
+            disabled={!valid(c, a)}
             onClick={() => socket.emit("answer", round, a)}
           >
             Lock in <Check />
