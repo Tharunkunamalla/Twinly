@@ -11,7 +11,7 @@ export async function generate(prompt) {
       Authorization: "Bearer " + process.env.OPENAI_API_KEY,
     },
     body: JSON.stringify({
-      model: process.env.TWINLY_MODEL || "gpt-image-2.5",
+      model: process.env.TWINLY_MODEL || "gpt-image-2.6-flare",
       size: "1536x1024",
       quality: "low",
       n: 1,
