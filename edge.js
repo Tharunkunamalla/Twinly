@@ -1,10 +1,13 @@
 import { installMatches } from "./matches.js";
 import { dailyHandler } from "./standings.js";
+import { edgeArt } from "./edgeArt.js";
 import { scenes } from "./catalog.js";
 
 // Pages forwards only the two dynamic endpoints to this shared lobby.
 export class TwinlyLobby {
-  constructor(ctx) {
+  constructor(ctx, env) {
+    const library = scenes.slice();
+    this.art = edgeArt(ctx.storage, env.AI, library);
     const clients = new Set();
     this.clients = clients;
     installMatches(
@@ -17,7 +20,7 @@ export class TwinlyLobby {
           for (const client of clients) client.emit(event, data);
         },
       },
-      scenes,
+      library,
     );
     const sql = ctx.storage.sql;
     this.daily = dailyHandler(
@@ -29,16 +32,23 @@ export class TwinlyLobby {
           all: (...params) => sql.exec(q, ...params).toArray(),
         }),
       },
-      scenes,
+      library,
     );
   }
+  alarm() {
+    return this.art.alarm();
+  }
   async fetch(request) {
+    this.started ??= this.art.start();
+    await this.started;
     const path = new URL(request.url).pathname;
+    const image = path.match(/^\/generated\/(\d{3})(?:\.webp)?$/);
+    if (image) return this.art.image(Number(image[1]));
     if (
       path === "/live" &&
       request.headers.get("Upgrade")?.toLowerCase() === "websocket"
     )
-      return this.upgrade();
+      return this.upgrade(new URL(request.url).searchParams.get("visitor"));
     if (path !== "/daily" || !["GET", "POST"].includes(request.method))
       return new Response(null, { status: 404 });
     const headers = new Headers();
@@ -76,11 +86,12 @@ export class TwinlyLobby {
       },
     );
   }
-  upgrade() {
+  upgrade(visitor) {
     const [browser, ws] = Object.values(new WebSocketPair());
     ws.accept();
     const handlers = new Map();
     const socket = {
+      handshake: { auth: { visitor } },
       on: (event, fn) => handlers.set(event, fn),
       emit: (event, data) => {
         if (ws.readyState === 1) ws.send(JSON.stringify([event, data]));
