@@ -1,7 +1,7 @@
 import { Board, ink as colors } from "./Boards";
 import { palette } from "./game";
 import React, { useState, useEffect } from "react";
-import { Check, ArrowRight, Timer } from "lucide-react";
+import { ArrowRight, Timer } from "lucide-react";
 import { valid, modes } from "./game";
 import Cinema from "./Cinema";
 import { icons } from "./Home";
@@ -13,17 +13,42 @@ export default function Round({ r, socket }) {
     me,
     round,
     limit,
-    locked,
-    ready,
   } = r;
   const [a, set] = useState();
   const [start, time] = useState(null);
+  useEffect(() => {
+    if (!answers) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [round]);
   const c = r.challenge;
   const visual = m !== 1 && m !== 2;
-  const Icon = icons[m],
-    waiting = locked[me] && !answers;
+  const Icon = icons[m];
+  const [left, tick] = useState(() => Math.ceil(r.remaining / 1000));
   useEffect(() => {
-    if (scene != null)
+    if (answers) return;
+    const update = () =>
+      tick(Math.max(0, Math.ceil((r.until - performance.now()) / 1000)));
+    update();
+    const id = setInterval(update, 200);
+    return () => clearInterval(id);
+  }, [r.until, answers]);
+  useEffect(() => {
+    if (answers) return;
+    const id = setInterval(() => {
+      if (dirty.current) {
+        socket.emit("draft", r.match, round, current.current);
+        dirty.current = false;
+      }
+    }, 120);
+    return () => clearInterval(id);
+  }, [answers, r.match, round]);
+  const current = React.useRef(),
+    dirty = React.useRef(false);
+  useEffect(() => {
+    current.current = a;
+    dirty.current = true;
+  }, [a]);
+  useEffect(() => {
+    if (!answers && scene != null)
       localStorage.recent = JSON.stringify(
         [scene, ...JSON.parse(localStorage.recent || "[]")].slice(0, 25),
       );
@@ -39,6 +64,27 @@ export default function Round({ r, socket }) {
         {modes[m]} · Round {round}
         {limit ? " / " + limit : ""}
       </label>
+      {!answers && (
+        <div className="mt-4" aria-label="Round time">
+          {start === null ? (
+            <>
+              <b className={left <= 5 ? "text-red-600" : "text-violet-700"}>
+                {left}s left
+              </b>
+              <div className="h-1.5 rounded-full bg-violet-100 overflow-hidden mt-2">
+                <div
+                  className="h-full bg-violet-600 transition-all"
+                  style={{
+                    width: Math.min(100, (left * 100000) / r.duration) + "%",
+                  }}
+                />
+              </div>
+            </>
+          ) : (
+            <b>Clock hidden · tap Stop when ready</b>
+          )}
+        </div>
+      )}
       <h3>{q}</h3>
       {answers ? (
         <div className="pop">
@@ -76,24 +122,7 @@ export default function Round({ r, socket }) {
               </div>
             ))}
           </div>
-          <button
-            className="btn primary"
-            disabled={ready[me]}
-            onClick={() => socket.emit("ready", round)}
-          >
-            {ready[me]
-              ? "Waiting for friend…"
-              : round === limit
-                ? "See results"
-                : "Next round"}{" "}
-            <ArrowRight />
-          </button>
-          {!limit && (
-            <button onClick={() => socket.emit("finish")}>Finish match</button>
-          )}
         </div>
-      ) : waiting ? (
-        <p className="py-12">Locked in! Waiting for {names[1 - me]}…</p>
       ) : (
         <>
           {visual && board()}
@@ -146,15 +175,53 @@ export default function Round({ r, socket }) {
           <button
             className="btn primary"
             disabled={!valid(c, a)}
-            onClick={() => socket.emit("answer", round, a)}
+            onClick={() => socket.emit("answer", r.match, round, a)}
           >
-            Lock in <Check />
+            {round === limit ? "Lock in" : "Lock in & next"} <ArrowRight />
           </button>
           <small>
-            {names[1 - me]} {locked[1 - me] ? "is ready" : "is thinking…"}
+            Valid answers save at time’s up. Empty rounds are skipped.
           </small>
+          {!limit && (
+            <button className="mt-4" onClick={() => socket.emit("finish")}>
+              End after current rounds
+            </button>
+          )}
         </>
       )}
     </>
+  );
+}
+export function History({ r }) {
+  const [opened, open] = useState(null);
+  return (
+    <section style={{ padding: "22px 0 0", width: "100%" }}>
+      <label>
+        Round comparisons · {r.history.length}
+        {r.limit ? " / " + r.limit : ""}
+      </label>
+      {r.history.map((item) => (
+        <details
+          key={item.round}
+          open={opened === item.round}
+          onToggle={(e) => {
+            if (e.currentTarget.open) open(item.round);
+            else open((prev) => (prev === item.round ? null : prev));
+          }}
+        >
+          <summary style={{ fontSize: 16, padding: "14px 0" }}>
+            {item.round}. {modes[item.challenge.m]}{" "}
+            <b>{item.value === null ? "Skipped" : item.value + "% sync"} ＋</b>
+          </summary>
+          {opened !== item.round ? null : item.value === null ? (
+            <p>
+              {item.challenge.q} · {item.detail}
+            </p>
+          ) : (
+            <Round r={{ ...r, ...item, scores: [item] }} />
+          )}
+        </details>
+      ))}
+    </section>
   );
 }
