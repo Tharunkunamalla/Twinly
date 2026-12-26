@@ -80,7 +80,10 @@ export const scenes = [
 export function sceneStyle(id) {
   if (id >= 100)
     return {
-      backgroundImage: "url(/generated/" + id + ".webp)",
+      backgroundImage:
+        "url(/generated/" +
+        id +
+        (import.meta.env?.VITE_CLOUDFLARE === "true" ? ")" : ".webp)"),
       backgroundSize: "cover",
     };
   const n = id < 4 ? 2 : 4,
