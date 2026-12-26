@@ -8,10 +8,28 @@
         localStorage.twinlyTheme === "dark" ? "dark" : "light";
     </script>
     <link rel="preload" href="/duo.png" as="image" />
+    <link rel="stylesheet" href="/loading.css" />
     <title>Twinly — How in sync are you?</title>
     <link rel="icon" href="/twin.svg" />
   </head>
   <body>
+    <div id="splash" role="status" aria-label="Loading Twinly">
+      <div class="splashMark" aria-hidden="true">
+        <div class="splashPair">
+          <img src="/twin.svg" alt="" width="78" height="66" />
+          <img src="/twin.svg" alt="" width="78" height="66" />
+        </div>
+        <div class="splashName">TWINLY</div>
+        <div class="splashTrack"></div>
+      </div>
+      <a href="" hidden>Taking too long? Reload Twinly</a>
+    </div>
+    <script>
+      setTimeout(() => {
+        if (!document.getElementById("root")?.firstElementChild)
+          document.querySelector("#splash a").hidden = false;
+      }, 12000);
+    </script>
     <div id="root"></div>
     <script type="module" src="/main.jsx"></script>
   </body>
