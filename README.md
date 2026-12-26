@@ -23,7 +23,23 @@ npm run dev
 
 Open http://localhost:3000 in two windows to play. For other devices, use a reachable server address. Set PORT to change the port.
 
-## Production
+## Cloudflare deployment
+
+Play at [twinly-sync.pages.dev](https://twinly-sync.pages.dev). Pages serves the Vite build. The /live and /daily functions forward to one SQLite-backed Durable Object. The object stores daily picks in SQLite and keeps active rooms in memory. Redeploying the lobby can disconnect players. This deployment uses the starter image library with background generation disabled.
+
+This is a direct upload. Git pushes alone do not redeploy the site. With Wrangler 4 signed in and the local AI-only token excluded from Wrangler's environment, run these commands from the repository root in PowerShell after installing dependencies. Skip the first command for frontend-only releases.
+
+```powershell
+npx wrangler@4 deploy --config wrangler.lobby.jsonc
+$env:VITE_CLOUDFLARE = "true"
+npm run build
+npx wrangler@4 pages deploy dist --project-name twinly-sync --branch main
+Remove-Item Env:VITE_CLOUDFLARE
+```
+
+Build again without VITE_CLOUDFLARE before serving locally with Node.
+
+## Node production
 
 Run `npm run build`, then `npm start`. Serve the Node app behind HTTPS with WebSocket support. A static file host alone cannot run the rooms. Run one Node process with persistent storage. Matchmaking, presence and rooms live in memory. Restarting clears all three. SQLite stores generated WebPs, job state and today’s anonymous browser IDs, picks and public nicknames. The default database directory is .cache. Set TWINLY_DATA to a persistent private directory outside the web root for production.
 
