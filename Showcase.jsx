@@ -60,7 +60,7 @@ function Example() {
     </div>
   );
 }
-export default function Showcase({ open }) {
+export default function Showcase({ open, presence }) {
   const ref = useRef();
   useEffect(() => {
     const wrap = ref.current,
@@ -123,7 +123,8 @@ export default function Showcase({ open }) {
       <div className="stickyGame">
         <div className="micro eyebrow">
           <i />
-          <i /> The two-player mind sync game
+          <i /> {presence ? presence.online + " online" : "Connecting…"} ·
+          Two-player mind sync
         </div>
         <div className="windowChrome" aria-hidden="true">
           <div className="micro">
@@ -153,7 +154,7 @@ export default function Showcase({ open }) {
         <Example />
         <div className="heroFoot">
           <p>
-            Play seven mini-games with a friend.
+            Play with a stranger or a friend.
             <br />
             See how often you think alike.
           </p>
@@ -166,7 +167,7 @@ export default function Showcase({ open }) {
             </button>
           </div>
           <a href="#games" className="micro scrollDown">
-            <ArrowDown size={20} /> Games
+            <ArrowDown size={20} /> Play online
           </a>
         </div>
       </div>
