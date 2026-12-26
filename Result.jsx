@@ -4,17 +4,20 @@ import { modes } from "./game";
 const average = (s) =>
   Math.round(s.reduce((n, v) => n + v.value, 0) / s.length);
 export default function Result({ r, socket, copy }) {
-  const total = average(r.scores),
+  const played = r.scores.filter((s) => s.value !== null);
+  const total = played.length ? average(played) : null,
     title =
-      total >= 90
-        ? "Two Bodies, One Brain"
-        : total >= 75
-          ? "Almost Telepathic"
-          : total >= 50
-            ? "On the Same Wavelength"
-            : "Beautifully Different";
+      total === null
+        ? "No shared answers"
+        : total >= 90
+          ? "Two Bodies, One Brain"
+          : total >= 75
+            ? "Almost Telepathic"
+            : total >= 50
+              ? "On the Same Wavelength"
+              : "Beautifully Different";
   const rows = modes
-    .map((name, m) => [name, average(r.scores.filter((v) => v.m === m))])
+    .map((name, m) => [name, average(played.filter((v) => v.m === m))])
     .filter((v) => Number.isFinite(v[1]));
   const names = r.names.join(" × ");
   function download() {
@@ -47,7 +50,7 @@ export default function Result({ r, socket, copy }) {
   return (
     <>
       <label>{names}</label>
-      <strong>{total}%</strong>
+      <strong>{total === null ? "—" : total + "%"}</strong>
       <b>Mind Sync</b>
       <h3>{title}</h3>
       {rows.map(([n, s]) => (
@@ -56,7 +59,9 @@ export default function Result({ r, socket, copy }) {
           <b>{s}%</b>
         </div>
       ))}
-      <small>Just for fun · {r.round} rounds</small>
+      <small>
+        {played.length} of {r.round} rounds scored
+      </small>
       <button
         className="btn primary"
         disabled={r.ready[r.me]}
@@ -65,26 +70,28 @@ export default function Result({ r, socket, copy }) {
         <Repeat />
         {r.ready[r.me] ? "Waiting…" : "Rematch"}
       </button>
-      <div className="actions">
-        <button onClick={download}>
-          <Download /> Save card
-        </button>
-        <button
-          onClick={() =>
-            copy(
-              names +
-                " scored " +
-                total +
-                "% Mind Sync on Twinly! " +
-                title +
-                " " +
-                location.origin,
-            )
-          }
-        >
-          <Share2 /> Copy result
-        </button>
-      </div>
+      {played.length > 0 && (
+        <div className="actions">
+          <button onClick={download}>
+            <Download /> Save card
+          </button>
+          <button
+            onClick={() =>
+              copy(
+                names +
+                  " scored " +
+                  total +
+                  "% Mind Sync on Twinly! " +
+                  title +
+                  " " +
+                  location.origin,
+              )
+            }
+          >
+            <Share2 /> Copy result
+          </button>
+        </div>
+      )}
     </>
   );
 }
