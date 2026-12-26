@@ -41,8 +41,7 @@ export async function generate(prompt, env = process.env, request = fetch) {
 export function growth(db, library, options = {}) {
   const render = options.render || generate;
   const enabled = options.enabled ?? configured();
-  const monthly =
-    options.monthly ?? Number(process.env.TWINLY_MONTHLY_ATTEMPTS || 40);
+
   db.exec(`
  CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, state TEXT, started TEXT);
  CREATE TABLE IF NOT EXISTS pauses(day TEXT PRIMARY KEY);
@@ -66,12 +65,10 @@ export function growth(db, library, options = {}) {
       if (!job) return;
       const date = new Date().toISOString().slice(0, 10);
       if (db.prepare("SELECT day FROM pauses WHERE day=?").get(date)) return;
-      const attempts = (prefix) =>
-        db
-          .prepare("SELECT count(*) AS n FROM jobs WHERE started LIKE ?")
-          .get(prefix + "%").n;
-      if (attempts(date) >= 20 || !(attempts(date.slice(0, 7)) < monthly))
-        return;
+      const attempts = db
+        .prepare("SELECT count(*) AS n FROM jobs WHERE started=?")
+        .get(date).n;
+      if (attempts >= 20) return;
       db.prepare("UPDATE jobs SET state='working',started=? WHERE id=?").run(
         date,
         job.id,
