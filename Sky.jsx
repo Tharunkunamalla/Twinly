@@ -23,7 +23,7 @@ export function Theme() {
 }
 // Key out only the connected studio backdrop, keeping the mascots' white eyes.
 let ready;
-function texture() {
+export function mascotTexture() {
   return (ready ??= new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
@@ -66,13 +66,15 @@ function texture() {
       ctx.putImageData(frame, 0, 0);
       resolve(source);
     };
+    img.onerror = () => resolve(null);
     img.src = "/duo.png";
   }));
 }
 export function Mascots({ compact = false }) {
   const ref = useRef();
   useEffect(() => {
-    texture().then((source) => {
+    mascotTexture().then((source) => {
+      if (!source) return;
       ref.current?.querySelectorAll("canvas").forEach((el, i) => {
         const w = source.width / 2,
           h = source.height;
