@@ -1,11 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  X,
-  RotateCcw,
-} from "lucide-react";
+import { Play, ArrowRight, X, RotateCcw } from "lucide-react";
 import { modes, evaluate } from "./game";
 import Round from "./Round";
 const samples = [
@@ -117,65 +111,36 @@ function Trial({ m, open, close }) {
 }
 export default function Arcade({ open, descriptions }) {
   const [trial, select] = useState(null);
-  const rail = useRef();
-  const [edges, mark] = useState([true, false]);
-  function sync() {
-    const el = rail.current;
-    mark([
-      el.scrollLeft < 2,
-      el.scrollLeft + el.clientWidth >= el.scrollWidth - 2,
-    ]);
-  }
-  useEffect(() => {
-    const ro = new ResizeObserver(sync);
-    ro.observe(rail.current);
-    return () => ro.disconnect();
-  }, []);
-  function move(direction) {
-    const [a, b] = rail.current.children;
-    rail.current.scrollBy({ left: (b.offsetLeft - a.offsetLeft) * direction });
-  }
   return (
-    <section id="games">
-      <label>01 / THE GAMES</label>
-      <div className="railHead">
-        <h2>Seven ways to sync.</h2>
-        <div className="actions">
-          {[ArrowLeft, ArrowRight].map((Icon, i) => (
-            <button
-              key={i}
-              disabled={edges[i]}
-              aria-label={i ? "Next games" : "Previous games"}
-              onClick={() => move(i ? 1 : -1)}
-            >
-              <Icon />
-            </button>
-          ))}
+    <section id="games" aria-labelledby="games-title">
+      <div className="ticketGrid">
+        <div className="ticketIntro">
+          <label>01 / THE GAMES</label>
+          <h2 id="games-title">Try a game.</h2>
+          <p>Pick a solo preview to see how scoring works.</p>
         </div>
-      </div>
-      <div className="rail" ref={rail} onScroll={sync}>
-        {modes.map((s, i) => (
+        {modes.map((name, i) => (
           <button
-            key={s}
-            className="gameCard"
+            key={name}
+            className="ticket"
             onClick={() => select(i)}
-            aria-label={"Try " + s}
+            aria-label={"Try " + name}
           >
-            <div className="cover">
-              <div
-                style={{
-                  backgroundPosition:
-                    ((i % 4) * 100) / 3 + "% " + (i < 4 ? 0 : 100) + "%",
-                }}
-              />
-            </div>
-            <div className="cardText">
-              <h3>
-                {s}
-                <ArrowUpRight />
-              </h3>
-              <p>{descriptions[i]}</p>
-            </div>
+            <span
+              className="ticketArt"
+              style={{
+                backgroundPosition:
+                  ((i % 4) * 100) / 3 + "% " + (i < 4 ? 0 : 100) + "%",
+              }}
+            />
+            <span className="ticketBody">
+              <b>{name}</b>
+              <span>{descriptions[i]}</span>
+            </span>
+            <span className="stub">
+              <span>0{i + 1}</span>
+              <Play size={16} fill="currentColor" />
+            </span>
           </button>
         ))}
       </div>
