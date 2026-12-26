@@ -19,7 +19,9 @@ Run `npm run build`, then `npm start`. Serve the Node app behind HTTPS with WebS
 
 ## Rounds
 
-Each shuffled cycle includes location, colour, timing, word, drawing and number prompts. Choose 5, 10, 20 or endless rounds. Round seven uses two camera views of the same cinema. Scoring compares normalized coordinates, RGB distance, elapsed time, trimmed case-insensitive words, nearest points along drawn paths or numeric distance. The final score averages all rounds for entertainment.
+Choose 5, 10, 20 or endless rounds. Quick matches open with five different game types. Deep Sync covers all seven categories, including a two-camera cinema in round seven. Recently played photos may be replaced with fresh scenes.
+
+Mind Sync averages round scores equally. Scores compare players with each other, so two similar estimates can score highly even when both miss the target. Pins use distance, timers use the gap relative to the target, and fill levels use the difference in proportions. Pizza cuts compare angle and offset independently of drag direction. Colour, superpower and maze choices require an exact match. Strokes are sampled at equal intervals to compare outlines and size, while obstacle routes compare overlap and length. Trees use the closest pairing across all six permutations. Furniture is paired by item.
 
 ## Scene library and optional growth
 
