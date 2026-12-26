@@ -1,9 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ArrowUpRight,
   ArrowRight,
-  Gamepad2,
-  Link2,
   MapPin,
   Palette,
   Timer,
@@ -12,12 +10,13 @@ import {
   Sofa,
   Pizza,
   Plus,
-  Users,
   Menu,
   X,
-  ChevronDown,
 } from "lucide-react";
-import Sky, { Theme } from "./Sky";
+import { Theme } from "./Sky";
+import Showcase from "./Showcase";
+import "@fontsource/archivo-black/latin-400.css";
+import "./landing.css";
 import Arcade from "./Arcade";
 import Daily from "./Daily";
 
@@ -59,81 +58,90 @@ export function Logo() {
 }
 export default function Home({ open }) {
   const [menu, toggle] = useState(false);
+  const [active, setActive] = useState("top");
+  useEffect(() => {
+    const update = () =>
+      setActive(
+        ["faq", "daily", "how", "games", "top"].find(
+          (id) =>
+            document.getElementById(id)?.getBoundingClientRect().top <=
+            innerHeight * 0.38,
+        ) || "top",
+      );
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
   return (
     <div className="landing">
-      <div className="intro">
-        <Sky />
-        <header>
-          <Logo />
-          <nav className={menu ? "show" : ""} onClick={() => toggle(false)}>
-            <a href="#games">Games</a>
-            <a href="#how">How it works</a>
-            <a href="#daily">Daily</a>
-            <a href="#faq">FAQ</a>
-          </nav>
-          <div className="flex items-center gap-3">
-            <Theme />
-            <button className="btn dark" onClick={() => open("create")}>
-              Play now <ArrowUpRight size={19} />
-            </button>
-            <button
-              className="md:hidden"
-              aria-label="Toggle menu"
-              onClick={() => toggle(!menu)}
-            >
-              {menu ? <X /> : <Menu />}
-            </button>
-          </div>
-        </header>
-        <main className="hero">
-          <div className="relative copy">
-            <span className="pill">
-              <Users size={17} /> Two-player game
-            </span>
-            <h1>
-              How in sync
-              <br />
-              are{" "}
-              <em>
-                you?
-                <svg viewBox="0 0 300 31">
-                  <path
-                    d="M5 24 Q115 -5 294 13 Q145 10 39 28"
-                    stroke="currentColor"
-                    fill="none"
-                    strokeWidth="7"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </em>
-            </h1>
-            <p>
-              Seven mini-games. Two minds. No hints.
-              <br />
-              Find out how alike you really think.
-            </p>
-            <div className="actions">
-              <button className="btn primary" onClick={() => open("create")}>
-                <Gamepad2 /> Create room <ArrowRight size={20} />
-              </button>
-              <button className="btn outline" onClick={() => open("join")}>
-                <Link2 size={21} /> Join room
-              </button>
-            </div>
-            <small>
-              Free to play <b>•</b> No sign-up needed
-            </small>
-          </div>
-        </main>
-        <a className="explore" href="#games">
-          Explore games <ChevronDown size={18} />
-        </a>
+      <div className="signals" id="top">
+        <span>
+          <i />
+          Free to play
+        </span>
+        <span>
+          2 players <b>✳</b> 7 mini-games <b>✳</b> 1 sync score
+        </span>
+        <a href="#daily">Daily challenge ↗</a>
       </div>
+      <header>
+        <Logo />
+        <nav className={menu ? "show" : ""} onClick={() => toggle(false)}>
+          <a
+            href="#top"
+            aria-current={active === "top" ? "location" : undefined}
+          >
+            Home
+          </a>
+          <a
+            href="#games"
+            aria-current={active === "games" ? "location" : undefined}
+          >
+            Games
+          </a>
+          <a
+            href="#how"
+            aria-current={active === "how" ? "location" : undefined}
+          >
+            How it works
+          </a>
+          <a
+            href="#daily"
+            aria-current={active === "daily" ? "location" : undefined}
+          >
+            Daily
+          </a>
+          <a
+            href="#faq"
+            aria-current={active === "faq" ? "location" : undefined}
+          >
+            FAQ
+          </a>
+        </nav>
+        <div className="flex items-center gap-3">
+          <Theme />
+          <button className="joinTop" onClick={() => open("join")}>
+            Join room
+          </button>
+          <button className="btn dark" onClick={() => open("create")}>
+            Play now <ArrowUpRight size={19} />
+          </button>
+          <button
+            className="md:hidden"
+            aria-expanded={menu}
+            aria-label="Toggle menu"
+            onClick={() => toggle(!menu)}
+          >
+            {menu ? <X /> : <Menu />}
+          </button>
+        </div>
+      </header>
+      <Showcase open={open} />
       <Arcade open={open} descriptions={descriptions} />
       <div className="black">
         <section id="how">
           <label>02 / HOW IT WORKS</label>
-          <h2>From invite to reveal.</h2>
+          <h2>How it works.</h2>
           <div className="tiles">
             {[
               "Pick a length and send your private link to one other player.",
@@ -141,9 +149,8 @@ export default function Home({ open }) {
               "Reveal each match, share your final score or run it back.",
             ].map((s, i) => (
               <div key={s}>
-                <h3>
-                  {i + 1}. {["Invite", "Decide", "Compare"][i]}
-                </h3>
+                <span className="stepNum">0{i + 1}</span>
+                <h3>{["Invite", "Decide", "Compare"][i]}</h3>
                 <p>{s}</p>
               </div>
             ))}
@@ -156,7 +163,7 @@ export default function Home({ open }) {
       <Daily />
       <section id="faq">
         <label>03 / FAQ</label>
-        <h2>Curious?</h2>
+        <h2>Questions?</h2>
         {faq.map(([q, a]) => (
           <details key={q}>
             <summary>
@@ -169,7 +176,7 @@ export default function Home({ open }) {
       </section>
       <footer>
         <Logo />
-        <a href="#">Back to top ↑</a>
+        <a href="#top">Back to top ↑</a>
       </footer>
     </div>
   );
