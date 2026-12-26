@@ -3,14 +3,24 @@ import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { io } from "socket.io-client";
 import toast, { Toaster } from "react-hot-toast";
-import { ArrowRight, ChevronDown, Check, Copy, X } from "lucide-react";
+import {
+  ArrowRight,
+  LockKeyhole,
+  Users,
+  Hash,
+  UserRound,
+  Sparkles,
+  Link2,
+  Copy,
+  X,
+} from "lucide-react";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 import Home, { Logo } from "./Home";
 import Round, { History } from "./Round";
 import Result from "./Result";
-import { lengths, counts, modes } from "./game";
+import { counts, modes } from "./game";
 const socket = io({ autoConnect: false });
 const invite = new URLSearchParams(location.search).get("room") || "";
 async function copy(value) {
@@ -21,6 +31,66 @@ async function copy(value) {
     window.prompt("Copy this text", value);
   }
 }
+function RoomTicket() {
+  return (
+    <div className="roomTicket">
+      <div className="ticketScene" aria-hidden="true">
+        <b>
+          Two minds.
+          <br />
+          One game<span>.</span>
+        </b>
+        <div className="ticketPair">
+          <Sparkles />
+          <Mascots compact />
+          <Sparkles />
+        </div>
+      </div>
+      <div className="ticketStub">
+        <span>
+          <LockKeyhole size={15} />
+          Private room
+        </span>
+        <span>
+          <Users size={16} />2 players
+        </span>
+      </div>
+    </div>
+  );
+}
+function RoomLobby({ room }) {
+  return (
+    <div className="roomBody">
+      <h1>
+        Room ready<span>.</span>
+      </h1>
+      <p>
+        Send your friend the code or invite link. The game starts when they
+        join.
+      </p>
+      <button
+        className="copyCode"
+        onClick={() => copy(room.code)}
+        aria-label={"Copy room code " + room.code}
+      >
+        <span>Room code</span>
+        <b>{room.code}</b>
+        <Copy size={20} />
+      </button>
+      <div className="roomStatus" role="status">
+        <i />
+        Waiting for a friend · {room.limit ? room.limit + " rounds" : "Endless"}
+      </div>
+      <button
+        className="btn primary"
+        onClick={() => copy(location.origin + "/?room=" + room.code)}
+      >
+        <Link2 size={20} />
+        Copy invite link
+      </button>
+    </div>
+  );
+}
 function App() {
   const [page, go] = useState(invite ? "join" : ""),
     [name, nick] = useState(localStorage.nick || ""),
@@ -29,11 +99,10 @@ function App() {
     [presence, setPresence] = useState(null),
     [hostLimit, setHostLimit] = useState(null),
     [game, choose] = useState(-1),
-    [dropdown, toggle] = useState(false),
     [r, state] = useState(null);
   function open(p) {
     go(p);
-    toggle(false);
+
     window.scrollTo({ top: 0, behavior: "instant" });
   }
   function reset() {
@@ -104,9 +173,11 @@ function App() {
       recent: JSON.parse(localStorage.recent || "[]"),
     });
   }
+  const joining = page === "join";
+  const setup = (!r && (joining || page === "create")) || r?.phase === "lobby";
   if (!page) return <Home {...{ open, search, presence }} />;
   return (
-    <div className="app">
+    <div className={setup ? "landing roomPage" : "app"}>
       <header>
         <Logo />
         <div className="ml-auto mr-4">
@@ -115,14 +186,15 @@ function App() {
         {!searching && (
           <button onClick={() => (r ? socket.emit("leave") : reset())}>
             <X size={18} />
-            {r ? "Leave game" : "Cancel"}
+            {r ? (setup ? "Leave room" : "Leave game") : "Cancel"}
           </button>
         )}
       </header>
       <div
-        className="panel pop"
+        className={setup ? "roomCard pop" : "panel pop"}
         key={r?.phase === "result" ? "result" : r?.round || page}
       >
+        {setup && <RoomTicket />}
         {searching ? (
           <div role="status" className="grid justify-items-center gap-4">
             <Mascots compact />
@@ -144,97 +216,89 @@ function App() {
             </button>
           </div>
         ) : !r ? (
-          <form onSubmit={enter}>
-            <Mascots compact />
-            <h3>{page === "join" ? "Join a room" : "Create a room"}</h3>
+          <form className="roomBody" onSubmit={enter}>
+            <h1>
+              {joining ? "Join a room" : "Create a room"}
+              <span>.</span>
+            </h1>
+            <p>
+              {joining
+                ? "Enter the code your friend shared with you."
+                : "Choose your rounds, then invite a friend."}
+            </p>
             <label>
               Nickname
-              <input
-                placeholder="What should we call you?"
-                maxLength={18}
-                value={name}
-                onChange={(e) => nick(e.target.value)}
-              />
+              <span className="roomField">
+                <UserRound size={19} />
+                <input
+                  placeholder="Your nickname"
+                  autoComplete="nickname"
+                  maxLength={18}
+                  value={name}
+                  onChange={(e) => nick(e.target.value)}
+                />
+              </span>
             </label>
-            {page === "join" ? (
+            {joining ? (
               <label>
                 Room code
-                <input
-                  placeholder="6 characters"
-                  value={code}
-                  maxLength={6}
-                  onChange={(e) => change(e.target.value.toUpperCase())}
-                />
+                <span className="roomField">
+                  <Hash size={19} />
+                  <input
+                    className="roomKey"
+                    placeholder="6-character code"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={code.toUpperCase()}
+                    maxLength={6}
+                    onChange={(e) => change(e.target.value.toUpperCase())}
+                  />
+                </span>
                 {hostLimit != null && (
-                  <small className="block">
+                  <small role="status">
                     Host selected{" "}
                     {hostLimit ? hostLimit + " rounds" : "Endless"}
                   </small>
                 )}
               </label>
             ) : (
-              <>
-                <label>Game length</label>
-                <div
-                  className="relative"
-                  onBlur={(e) => {
-                    if (!e.currentTarget.contains(e.relatedTarget))
-                      toggle(false);
-                  }}
-                  onKeyDown={(e) => e.key === "Escape" && toggle(false)}
-                >
-                  <button
-                    type="button"
-                    className="field"
-                    aria-expanded={dropdown}
-                    onClick={() => toggle(!dropdown)}
-                  >
-                    {counts[type] ? counts[type] + " rounds" : "Endless"}
-                    <ChevronDown />
-                  </button>
-                  {dropdown && (
-                    <div className="options" style={{ position: "relative" }}>
-                      {lengths.map((n, i) => (
-                        <button
-                          type="button"
-                          key={n}
-                          onClick={() => {
-                            pick(i);
-                            toggle(false);
-                          }}
-                        >
-                          {counts[i] ? counts[i] + " rounds" : "Endless"}
-                          {i === type && <Check />}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+              <fieldset>
+                <legend>Number of rounds</legend>
+                <div className="roundOptions">
+                  {counts.map((n, i) => (
+                    <label key={n}>
+                      <input
+                        type="radio"
+                        name="rounds"
+                        className="sr-only"
+                        checked={type === i}
+                        onChange={() => pick(i)}
+                      />
+                      <span>{n || "Endless"}</span>
+                    </label>
+                  ))}
                 </div>
-              </>
+              </fieldset>
             )}
             <button className="btn primary">
-              {page === "join" ? "Join room" : "Create room"}
-              <ArrowRight />
+              {joining ? "Join room" : "Create room"}
+              <ArrowRight size={19} />
             </button>
+            <div className="roomSwitch">
+              {joining ? "Hosting instead?" : "Have a code?"}{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  if (joining) history.replaceState(null, "", "/");
+                  open(joining ? "create" : "join");
+                }}
+              >
+                {joining ? "Create a room" : "Join a room"}
+              </button>
+            </div>
           </form>
         ) : r.phase === "lobby" ? (
-          <>
-            <Mascots compact />
-            <h3>Waiting for a friend…</h3>
-            <p>
-              Share this code or invite link. The game starts when they join.
-            </p>
-            <strong className="tracking-widest">{r.code}</strong>
-            <button
-              className="btn primary"
-              onClick={() => copy(location.origin + "/?room=" + r.code)}
-            >
-              <Copy /> Copy invite link
-            </button>
-            <small>
-              {r.limit ? r.limit + " rounds" : "Endless"} · 1 of 2 players
-            </small>
-          </>
+          <RoomLobby room={r} />
         ) : r.phase === "result" ? (
           <Result {...{ r, socket, copy }} />
         ) : r.phase === "review" ? (
