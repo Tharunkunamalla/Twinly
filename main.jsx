@@ -1,5 +1,6 @@
 import { Mascots, mascotTexture } from "./Sky";
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { edgeClient } from "./edgeClient";
 import { io } from "socket.io-client";
@@ -135,47 +136,47 @@ function MatchSearch({ game, presence }) {
     </div>
   );
 }
-function usePageLoader(screen) {
-  const initial = React.useRef(true);
-  React.useLayoutEffect(() => {
-    const splash = document.getElementById("splash");
-    const first = initial.current;
-    initial.current = false;
+function Intro() {
+  const [visible, setVisible] = useState(true);
+  const splash = document.getElementById("splash");
+  useEffect(() => {
+    const root = document.getElementById("root");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // A matched player's timer is already running. Never cover the board.
-    if (screen === "play" || reduce || !splash.animate) {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(fallback);
+      root.inert = false;
       splash.hidden = true;
-      return;
-    }
-    let active = true,
-      animation;
-    splash.toggleAttribute("data-switch", !first);
-    splash.querySelector("a").hidden = true;
-    splash.hidden = false;
-    function reveal() {
-      if (!active) return;
-      animation = splash.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: first ? 230 : 200,
-        delay: first ? 0 : 130,
-        easing: "ease-out",
-      });
-      animation.onfinish = () => {
-        if (active) splash.hidden = true;
-      };
-    }
-    if (first) {
-      const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-      Promise.race([
-        Promise.allSettled([document.fonts.ready, mascotTexture(), wait(520)]),
-        wait(2200),
-      ]).then(reveal);
-    } else reveal();
-    return () => {
-      active = false;
-      animation?.cancel();
-      splash.hidden = true;
+      setVisible(false);
     };
-  }, [screen]);
+    // Keep a slow image request from holding the interface indefinitely.
+    const fallback = setTimeout(finish, 4000);
+    let timer;
+    mascotTexture().then(() => {
+      if (finished) return;
+      splash.classList.add("ready");
+      timer = setTimeout(
+        () => {
+          if (reduce || !splash.animate) return finish();
+          splash.animate([{ opacity: 1 }, { opacity: 0 }], {
+            duration: 300,
+            easing: "ease-out",
+          }).onfinish = finish;
+        },
+        reduce ? 3500 : 3200,
+      );
+    });
+    return () => {
+      finished = true;
+      clearTimeout(timer);
+      clearTimeout(fallback);
+    };
+  }, [splash]);
+  return visible
+    ? createPortal(<Mascots compact />, splash.querySelector(".splashPair"))
+    : null;
 }
 function App() {
   const [page, go] = useState(invite ? "join" : ""),
@@ -263,12 +264,12 @@ function App() {
   }
   const joining = page === "join";
   const setup = (!r && (joining || page === "create")) || r?.phase === "lobby";
-  usePageLoader(searching ? "search" : r?.phase || page || "home");
+  const leave = () => (r || searching ? socket.emit("leave") : reset());
   if (!page) return <Home {...{ open, search, presence }} />;
   return (
     <div className={setup ? "landing roomPage" : "landing playPage"}>
       <header>
-        <Logo />
+        <Logo onHome={leave} />
         {!setup && !searching && r && (
           <div className="versus">
             {r.names.map((n, i) => (
@@ -281,14 +282,14 @@ function App() {
           </div>
         )}
         {!searching && (
-          <button onClick={() => (r ? socket.emit("leave") : reset())}>
+          <button onClick={leave}>
             <X size={18} />
             {r ? (setup ? "Leave room" : "Leave game") : "Cancel"}
           </button>
         )}
       </header>
       <div
-        className={setup ? "roomCard pop" : "matchWrap"}
+        className={setup ? "roomCard" : "matchWrap"}
         key={searching ? "search" : r?.phase || page}
       >
         {setup && <RoomTicket />}
@@ -399,6 +400,7 @@ function App() {
 }
 createRoot(document.getElementById("root")).render(
   <>
+    <Intro />
     <App />
     <Toaster position="bottom-center" />
   </>,
