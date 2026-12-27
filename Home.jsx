@@ -121,9 +121,21 @@ function HowItWorks({ open }) {
     </section>
   );
 }
-export function Logo() {
+export function Logo({ onHome }) {
   return (
-    <a className="logo" href="/">
+    <a
+      className="logo"
+      href={onHome ? "/" : "#top"}
+      onClick={
+        onHome
+          ? (e) => {
+              if (e.ctrlKey || e.shiftKey || e.metaKey || e.altKey) return;
+              e.preventDefault();
+              onHome();
+            }
+          : undefined
+      }
+    >
       <img src="/twin.svg" alt="" />
       twinly
     </a>
