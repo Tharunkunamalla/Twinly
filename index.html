@@ -15,10 +15,7 @@
   <body>
     <div id="splash" role="status" aria-label="Loading Twinly">
       <div class="splashMark" aria-hidden="true">
-        <div class="splashPair">
-          <img src="/twin.svg" alt="" width="78" height="66" />
-          <img src="/twin.svg" alt="" width="78" height="66" />
-        </div>
+        <div class="splashPair"></div>
         <div class="splashName">TWINLY</div>
         <div class="splashTrack"></div>
       </div>
@@ -30,7 +27,7 @@
           document.querySelector("#splash a").hidden = false;
       }, 12000);
     </script>
-    <div id="root"></div>
+    <div id="root" inert></div>
     <script type="module" src="/main.jsx"></script>
   </body>
 </html>
