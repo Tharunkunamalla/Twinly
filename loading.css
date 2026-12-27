@@ -7,6 +7,7 @@
   position: fixed;
   inset: 0;
   z-index: 10000;
+  overflow: hidden;
   display: grid;
   place-items: center;
   color: var(--ink);
@@ -31,42 +32,57 @@
     Arial,
     sans-serif;
   letter-spacing: -0.065em;
-  margin: 18px 0 26px;
+  margin: 30px 0 22px;
 }
 .splashPair {
-  display: flex;
-  justify-content: center;
-  gap: 8px;
   position: relative;
+  width: min(66vw, 42svh, 340px);
+  aspect-ratio: 2;
+  margin: auto;
 }
-.splashPair img {
-  animation: syncBounce 0.9s ease-in-out infinite alternate;
+#splash .miniDuo {
+  width: 100%;
+  filter: drop-shadow(0 12px 10px #34106728);
 }
-.splashPair img + img {
-  scale: -1 1;
-  filter: hue-rotate(132deg) saturate(1.65);
-  animation-delay: -0.5s;
+#splash .buddy {
+  --side: -1;
+  left: 0;
+  opacity: 0;
+}
+#splash .buddy1 {
+  --side: 1;
+  left: 50%;
+}
+#splash .buddy canvas {
+  animation: none;
+}
+#splash.ready .buddy {
+  animation: meetTwin 3.2s ease-in-out both;
 }
 .splashPair::before,
 .splashPair::after {
   content: "✦";
   position: absolute;
   font:
-    32px/1 Arial,
+    clamp(28px, 5vw, 50px)/1 Arial,
     sans-serif;
   color: var(--orange);
-  left: -30px;
-  top: -12px;
+  left: -8%;
+  top: 0;
+  opacity: 0;
 }
 .splashPair::after {
   color: var(--violet);
   left: auto;
-  right: -26px;
-  top: 38px;
-  font-size: 24px;
+  right: -9%;
+  top: 62%;
+}
+.ready .splashPair::before,
+.ready .splashPair::after {
+  animation: syncSpark 1.9s 1.24s both;
 }
 .splashTrack {
-  width: 152px;
+  width: 168px;
   height: 6px;
   overflow: hidden;
   border-radius: 12px;
@@ -76,11 +92,14 @@
 .splashTrack:after {
   content: "";
   display: block;
-  width: 55%;
   height: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, var(--violet) 30%, var(--orange));
-  animation: syncSlide 1.05s ease-in-out infinite;
+  transform-origin: left;
+  scale: 0 1;
+}
+.ready .splashTrack:after {
+  animation: fillTrack 3.2s ease-in-out both;
 }
 #splash a {
   position: absolute;
@@ -91,37 +110,68 @@
   color: var(--violet);
   text-decoration: underline;
 }
-#splash[data-switch] {
-  pointer-events: none;
+
+body:has(#splash:not([hidden])) {
+  overflow: hidden;
 }
-#splash[data-switch] .splashMark {
-  transform: scale(0.72);
-}
-#splash[data-switch] .splashName {
-  display: none;
-}
-#splash[data-switch] .splashTrack {
-  margin-top: 24px;
-}
-@keyframes syncBounce {
-  from {
-    transform: translate(-6px, 4px) rotate(-6deg);
+@keyframes meetTwin {
+  0% {
+    opacity: 0;
+    transform: translate(calc(var(--side) * 120%), 28%)
+      rotate(calc(var(--side) * 38deg)) scale(0.65);
   }
+  18% {
+    opacity: 1;
+  }
+  26% {
+    transform: translate(calc(var(--side) * 54%), -16%)
+      rotate(calc(var(--side) * 18deg));
+  }
+  41% {
+    transform: translate(calc(var(--side) * -5%), 4%)
+      rotate(calc(var(--side) * -9deg)) scale(0.94, 1.05);
+  }
+  56% {
+    transform: translate(calc(var(--side) * 12%), -12%)
+      rotate(calc(var(--side) * 7deg));
+  }
+  73% {
+    transform: translate(calc(var(--side) * -2%), 2%)
+      rotate(calc(var(--side) * -4deg));
+  }
+  90%,
+  100% {
+    opacity: 1;
+    transform: translateY(-2%);
+  }
+}
+@keyframes syncSpark {
+  0% {
+    opacity: 0;
+    transform: scale(0.1) rotate(-50deg);
+  }
+  23% {
+    opacity: 1;
+    transform: scale(1.25) rotate(12deg);
+  }
+  55%,
+  100% {
+    opacity: 1;
+    transform: scale(0.9);
+  }
+}
+@keyframes fillTrack {
   to {
-    transform: translate(4px, -8px) rotate(9deg);
-  }
-}
-@keyframes syncSlide {
-  from {
-    transform: translateX(-110%);
-  }
-  to {
-    transform: translateX(185%);
+    scale: 1 1;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .splashPair img,
+  #splash .buddy,
+  .splashPair::before,
+  .splashPair::after {
+    opacity: 1;
+  }
   .splashTrack:after {
-    animation: none;
+    scale: 1;
   }
 }
